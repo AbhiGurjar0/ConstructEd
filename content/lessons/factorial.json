@@ -1,0 +1,118 @@
+{
+  "version": "1",
+  "topic": "factorial",
+  "title": "Factorial with recursion",
+  "summary": "Watch fact(3) stack up three calls, hit the base case, and return 6 back down the call stack.",
+  "keywords": [
+    "recursion",
+    "recursive",
+    "factorial",
+    "fact",
+    "call stack",
+    "base case"
+  ],
+  "category": "recursion",
+  "difficulty": "beginner",
+  "reviewStatus": "reviewed",
+  "components": [
+    "callTree",
+    "callStack"
+  ],
+  "chapters": [
+    {
+      "title": "The idea in real life",
+      "text": "Imagine a row of nested boxes. To reach the smallest box you must first open every box around it, then pass the contents back out one box at a time. A recursive function works the same way.",
+      "focusComponent": "callTree"
+    },
+    {
+      "title": "The two parts",
+      "text": "Every recursive function has a base case that stops the recursion and a recursive case that calls itself with a smaller input. For factorial, fact(1) returns 1, and fact(n) returns n times fact(n - 1).",
+      "focusComponent": "callTree"
+    },
+    {
+      "title": "How calls stack up",
+      "text": "Calling fact(3) pauses to call fact(2), which pauses to call fact(1). Each waiting call is pushed onto the call stack, so the deepest call sits on top.",
+      "focusComponent": "callStack"
+    },
+    {
+      "title": "How values return",
+      "text": "fact(1) hits the base case and returns 1. That value flows back to fact(2), which computes 2 times 1 = 2, and then fact(3) computes 3 times 2 = 6.",
+      "focusComponent": "callStack"
+    },
+    {
+      "title": "Common mistakes",
+      "text": "Forgetting the base case makes calls continue forever. Remember that calls return in reverse order: the last call made is the first call to finish.",
+      "focusComponent": "callTree"
+    }
+  ],
+  "code": [
+    "function fact(n) {",
+    "  if (n <= 1) return 1;",
+    "  return n * fact(n - 1);",
+    "}"
+  ],
+  "input": {
+    "name": "n",
+    "type": "number",
+    "default": 3,
+    "integer": true,
+    "min": 1,
+    "max": 10
+  },
+  "trace": [
+    {
+      "description": "fact(3) starts.",
+      "line": 1,
+      "type": "call",
+      "id": 1,
+      "parent": null,
+      "name": "fact",
+      "args": [
+        3
+      ]
+    },
+    {
+      "description": "fact(2) is called.",
+      "line": 3,
+      "type": "call",
+      "id": 2,
+      "parent": 1,
+      "name": "fact",
+      "args": [
+        2
+      ]
+    },
+    {
+      "description": "fact(1) is called.",
+      "line": 3,
+      "type": "call",
+      "id": 3,
+      "parent": 2,
+      "name": "fact",
+      "args": [
+        1
+      ]
+    },
+    {
+      "description": "fact(1) hits the base case and returns 1.",
+      "line": 2,
+      "type": "return",
+      "id": 3,
+      "value": 1
+    },
+    {
+      "description": "fact(2) multiplies 2 times 1 and returns 2.",
+      "line": 3,
+      "type": "return",
+      "id": 2,
+      "value": 2
+    },
+    {
+      "description": "fact(3) multiplies 3 times 2 and returns 6.",
+      "line": 3,
+      "type": "return",
+      "id": 1,
+      "value": 6
+    }
+  ]
+}

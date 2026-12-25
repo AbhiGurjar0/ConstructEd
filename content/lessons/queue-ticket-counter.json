@@ -1,0 +1,174 @@
+{
+  "version": "1",
+  "topic": "queue-ticket-counter",
+  "title": "Queue at a ticket counter",
+  "summary": "People join the back of a line and are served from the front, one at a time (first in, first out).",
+  "keywords": [
+    "queue",
+    "ticket counter",
+    "ticket",
+    "fifo",
+    "first in first out",
+    "enqueue",
+    "dequeue",
+    "waiting line",
+    "people"
+  ],
+  "category": "data-structures",
+  "difficulty": "beginner",
+  "reviewStatus": "reviewed",
+  "components": [
+    "queue"
+  ],
+  "chapters": [
+    {
+      "title": "The idea in real life",
+      "text": "A ticket counter serves people in arrival order. The first person in line is the first one served, even while the line keeps growing at the back.",
+      "focusComponent": "queue"
+    },
+    {
+      "title": "Two ends of the queue",
+      "text": "A queue has a front and a back. New people join at the back (enqueue), and the next person to be served is taken from the front (dequeue).",
+      "focusComponent": "queue"
+    },
+    {
+      "title": "First in, first out",
+      "text": "That rule is called FIFO: first in, first out. When someone is served, everyone behind them moves one place closer to the front.",
+      "focusComponent": "queue"
+    },
+    {
+      "title": "Serving the whole line",
+      "text": "In this example the counter serves one person as soon as two people are waiting, then finishes everyone left at the end. Nobody jumps the line.",
+      "focusComponent": "queue"
+    },
+    {
+      "title": "Common mistakes",
+      "text": "A queue is not a stack. A stack removes the last item added, while a queue removes the first. Mixing them changes who gets served next.",
+      "focusComponent": "queue"
+    }
+  ],
+  "code": [
+    "function ticketCounter(people) {",
+    "  const queue = [];",
+    "  let served = 0;",
+    "  for (const person of people) {",
+    "    queue.push(person);",
+    "    if (queue.length >= 2) {",
+    "      queue.shift();",
+    "      served += 1;",
+    "    }",
+    "  }",
+    "  while (queue.length > 0) {",
+    "    queue.shift();",
+    "    served += 1;",
+    "  }",
+    "  return served;",
+    "}"
+  ],
+  "input": {
+    "name": "people",
+    "type": "string",
+    "default": "ABCD",
+    "maxLength": 8
+  },
+  "trace": [
+    {
+      "description": "Start with nobody served yet.",
+      "line": 3,
+      "type": "update",
+      "name": "served",
+      "value": 0
+    },
+    {
+      "description": "Person A joins the back of the queue.",
+      "line": 5,
+      "type": "enqueue",
+      "value": "A",
+      "label": "Person A"
+    },
+    {
+      "description": "Person B joins the back of the queue.",
+      "line": 5,
+      "type": "enqueue",
+      "value": "B",
+      "label": "Person B"
+    },
+    {
+      "description": "Person A is at the front, so the counter serves them.",
+      "line": 7,
+      "type": "dequeue",
+      "value": "A",
+      "label": "Person A"
+    },
+    {
+      "description": "Served count is now 1.",
+      "line": 8,
+      "type": "update",
+      "name": "served",
+      "value": 1
+    },
+    {
+      "description": "Person C joins the back of the queue.",
+      "line": 5,
+      "type": "enqueue",
+      "value": "C",
+      "label": "Person C"
+    },
+    {
+      "description": "Person B is at the front, so the counter serves them.",
+      "line": 7,
+      "type": "dequeue",
+      "value": "B",
+      "label": "Person B"
+    },
+    {
+      "description": "Served count is now 2.",
+      "line": 8,
+      "type": "update",
+      "name": "served",
+      "value": 2
+    },
+    {
+      "description": "Person D joins the back of the queue.",
+      "line": 5,
+      "type": "enqueue",
+      "value": "D",
+      "label": "Person D"
+    },
+    {
+      "description": "Person C is at the front, so the counter serves them.",
+      "line": 7,
+      "type": "dequeue",
+      "value": "C",
+      "label": "Person C"
+    },
+    {
+      "description": "Served count is now 3.",
+      "line": 8,
+      "type": "update",
+      "name": "served",
+      "value": 3
+    },
+    {
+      "description": "Person D is still waiting at the front, so they are served.",
+      "line": 12,
+      "type": "dequeue",
+      "value": "D",
+      "label": "Person D"
+    },
+    {
+      "description": "Served count is now 4.",
+      "line": 13,
+      "type": "update",
+      "name": "served",
+      "value": 4
+    },
+    {
+      "description": "Everyone has been served in order. ticketCounter returns 4.",
+      "line": 15,
+      "type": "update",
+      "name": "result",
+      "value": 4
+    }
+  ]
+}

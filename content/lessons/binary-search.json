@@ -1,0 +1,143 @@
+{
+  "version": "1",
+  "topic": "binary-search",
+  "title": "Binary search on a sorted array",
+  "summary": "Find a target in a sorted array by checking the middle and throwing away half the range each time.",
+  "keywords": [
+    "binary search",
+    "binary",
+    "sorted array",
+    "midpoint",
+    "halving",
+    "log n",
+    "target"
+  ],
+  "category": "searching",
+  "difficulty": "beginner",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The idea in real life",
+      "text": "You are looking for a word in a sorted dictionary. Instead of reading every page, you open the book near the middle and keep only the half where the word must be.",
+      "focusComponent": "array"
+    },
+    {
+      "title": "The range",
+      "text": "Two pointers mark the part of the sorted array that can still contain the target. lo is the left edge and hi is the right edge.",
+      "focusComponent": "array"
+    },
+    {
+      "title": "Check the middle",
+      "text": "Compute the middle index mid = (lo + hi) // 2 and compare the value there with the target. If they are equal, you are done.",
+      "focusComponent": "array"
+    },
+    {
+      "title": "Halve the range",
+      "text": "If the middle value is too small, move lo to mid + 1. If it is too big, move hi to mid - 1. Each comparison throws away half of the remaining cells.",
+      "focusComponent": "array"
+    },
+    {
+      "title": "Common mistakes",
+      "text": "Binary search only works on sorted input. Use mid + 1 and mid - 1 so the same cell is not checked twice, and stop when lo passes hi.",
+      "focusComponent": "array"
+    }
+  ],
+  "code": [
+    "function binarySearch(arr, target) {",
+    "  let lo = 0;",
+    "  let hi = arr.length - 1;",
+    "  while (lo <= hi) {",
+    "    const mid = Math.floor((lo + hi) / 2);",
+    "    if (arr[mid] === target) return mid;",
+    "    if (arr[mid] < target) lo = mid + 1;",
+    "    else hi = mid - 1;",
+    "  }",
+    "  return -1;",
+    "}"
+  ],
+  "input": {
+    "name": "target",
+    "type": "number",
+    "default": 23,
+    "integer": true,
+    "min": 0,
+    "max": 99
+  },
+  "data": {
+    "array": [
+      2,
+      5,
+      8,
+      12,
+      16,
+      23,
+      38
+    ]
+  },
+  "trace": [
+    {
+      "description": "Start at the left edge: lo = 0.",
+      "line": 2,
+      "type": "update",
+      "name": "lo",
+      "value": 0
+    },
+    {
+      "description": "hi = 6 is the last index, so the whole array is in range.",
+      "line": 3,
+      "type": "update",
+      "name": "hi",
+      "value": 6
+    },
+    {
+      "description": "mid = (0 + 6) // 2 = 3.",
+      "line": 5,
+      "type": "update",
+      "name": "mid",
+      "value": 3
+    },
+    {
+      "description": "Index 3 holds 12. 12 is less than 23, so the target must be on the right.",
+      "line": 7,
+      "type": "compare",
+      "indices": [
+        3
+      ],
+      "values": [
+        12
+      ],
+      "target": 23,
+      "outcome": "less"
+    },
+    {
+      "description": "Discard the left half and move lo to mid + 1 = 4.",
+      "line": 7,
+      "type": "update",
+      "name": "lo",
+      "value": 4
+    },
+    {
+      "description": "mid = (4 + 6) // 2 = 5.",
+      "line": 5,
+      "type": "update",
+      "name": "mid",
+      "value": 5
+    },
+    {
+      "description": "Index 5 holds 23, which matches 23. Found it at index 5.",
+      "line": 6,
+      "type": "compare",
+      "indices": [
+        5
+      ],
+      "values": [
+        23
+      ],
+      "target": 23,
+      "outcome": "equal"
+    }
+  ]
+}

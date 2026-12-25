@@ -49,85 +49,113 @@ workers/
 
 ## Step A1 — Project setup (PRD Step 1) · 0.5 day
 
-- [ ] Create the Next.js + TypeScript app at the repo root (App Router)
-- [ ] Add three.js, React Three Fiber, drei, Zustand, Zod, GSAP (or react-spring)
-- [ ] Show one rotating 3D block with camera controls (rotate, zoom, pan)
-- [ ] Add `.env.example` (LLM key stays server-side)
+- [x] Create the Next.js + TypeScript app at the repo root (App Router, `src/app/`)
+- [x] Add three.js, React Three Fiber, drei, Zustand, Zod, GSAP (or react-spring)
+- [x] Show one rotating 3D block with camera controls (rotate, zoom, pan)
+- [x] Add `.env.example` (LLM key stays server-side)
 - [ ] Deploy to Vercel
 
 **Done when:** the deployed URL shows a rotating 3D block and `npm run build` passes.
+Status: ✅ `npm run typecheck`, `npm run lint`, `npm run build` pass; `/` serves the scene. Deploy is the only open item (needs a Vercel account).
 
 ## Step A2 — Lesson file contract (PRD "Lesson file example") · 0.5 day
 
-- [ ] Define the lesson schema with Zod: `topic`, `components`, `chapters[]`, `trace[]`, version, review status
-- [ ] Define trace event types for recursion, arrays and a queue: `call`, `return`, `compare`, `move`, `enqueue`, `dequeue`, `update`
-- [ ] Validate a hand-written `factorial` lesson against the schema; write good/bad fixture tests
-- [ ] Add design rule: the player only reads `trace`, so pause / step back are just a step number
+- [x] Define the lesson schema with Zod: `topic`, `components`, `chapters[]`, `trace[]`, version, review status
+- [x] Define trace event types for recursion, arrays and a queue: `call`, `return`, `compare`, `move`, `enqueue`, `dequeue`, `update`
+- [x] Validate a hand-written `factorial` lesson against the schema; write good/bad fixture tests
+- [x] Add design rule: the player only reads `trace`, so pause / step back are just a step number
 
 **Done when:** `npm test` accepts a valid lesson file and rejects malformed ones with clear errors.
+Status: ✅ `src/lib/lesson/schema.ts` (Zod + integrity checks), `content/lessons/factorial.json` (reviewed fixture), `src/lib/lesson/schema.test.ts` — 29 tests pass; typecheck, lint and build pass.
 
 ## Step A3 — 3D parts and player (PRD Build order 1) · 1–1.5 days
 
 **3D parts (generic, fixed library)**
 
-- [ ] Blocks, stack, tree, arrows, moving tokens
-- [ ] Recursion visuals: one block per call drops into a growing call tree; active call glows; waiting calls dim; base case has its own colour **and** label; return values travel up as moving tokens; side stack rises and falls in step with the tree
-- [ ] Array component: cells with a highlighted range and pointers (for binary search)
-- [ ] Queue component: waiting line with enqueue/dequeue moves (for the ticket-counter lesson)
+- [x] Blocks, stack, tree, arrows, moving tokens
+- [x] Recursion visuals: one block per call drops into a growing call tree; active call glows; waiting calls dim; base case has its own colour **and** label; return values travel up as moving tokens; side stack rises and falls in step with the tree
+- [x] Array component: cells with a highlighted range and pointers (for binary search)
+- [x] Queue component: waiting line with enqueue/dequeue moves (for the ticket-counter lesson)
 
 **Player (every lesson uses this one)**
 
-- [ ] Zustand store: current step, playing, speed, input
-- [ ] Play / pause, step forward / back, timeline slider, speed (0.5×, 1×, 2×), restart
-- [ ] Code panel with the current line highlighted and a one-line "what is happening now"
-- [ ] Camera: orbit controls, reset camera, follow mode (keeps the active item in view)
-- [ ] Click an item to inspect that call's values and parent
-- [ ] Every step has text; colour is never the only signal
+- [x] Zustand store: current step, playing, speed, input
+- [x] Play / pause, step forward / back, timeline slider, speed (0.5×, 1×, 2×), restart
+- [x] Code panel with the current line highlighted and a one-line "what is happening now"
+- [x] Camera: orbit controls, reset camera, follow mode (keeps the active item in view)
+- [x] Click an item to inspect that call's values and parent
+- [x] Every step has text; colour is never the only signal
 
 **Done when:** the factorial trace plays end to end in 3D and you can stop, rewind and jump to any step.
+Status: ✅ `/simulate/factorial` plays the 6-step trace in 3D (call tree, call stack, return token,
+controls, code highlight, inspector). Array / Queue / Arrow parts exist as reusable components for A4.
+39 tests pass; typecheck, lint and build pass.
 
 ## Step A4 — Three verified lessons (PRD Build order 2) · 1 day
 
-- [ ] **Recursion**: factorial (the first perfect lesson)
-- [ ] **Binary search**: sorted array, halving the range step by step
-- [ ] **Queue at a ticket counter**: serve people in order (enqueue / dequeue)
-- [ ] Traces recorded by running real instrumented JavaScript in a **Web Worker** with a time limit
-- [ ] Input limits (e.g. factorial n ≤ 10, Fibonacci n ≤ 7) and a "change input" box that rebuilds the simulation
-- [ ] Tests: every verified lesson file validates, and every trace step comes from executed code
+- [x] **Recursion**: factorial (the first perfect lesson)
+- [x] **Binary search**: sorted array, halving the range step by step
+- [x] **Queue at a ticket counter**: serve people in order (enqueue / dequeue)
+- [x] Traces recorded by running real instrumented JavaScript in a **Web Worker** with a time limit
+- [x] Input limits (e.g. factorial n ≤ 10, Fibonacci n ≤ 7) and a "change input" box that rebuilds the simulation
+- [x] Tests: every verified lesson file validates, and every trace step comes from executed code
 
 **Done when:** all three lessons open, accept input, play in 3D, and match the code line by line.
+Status: ✅ `content/lessons/{factorial,binary-search,queue-ticket-counter}.json` are generated from
+real executed code (`npm run lessons:build`). The Simulate page runs the code in a Web Worker
+(2 s hard timeout, 500-step trace limit) when the input changes. 92 tests pass; typecheck, lint and
+build pass; all three routes prerender.
 
 ## Step A5 — Pages: Home, Library, Explain, Simulate, Practice (PRD pages 1–4, 7) · 1 day
 
-- [ ] **Home**: headline, large search box ("What do you want to understand?"), example chips, one live 3D demo; friendly "not supported yet" message with suggestions
-- [ ] **Topic library**: cards grouped by category with difficulty and a 3D thumbnail; filters; "completed" mark
-- [ ] **Explain**: large 3D scene, chapter list + short chapter text (real life → the parts → how calls stack up → how values return → common mistakes), "Simulate an example" exit button
-- [ ] **Simulate**: input box, code panel, 3D call tree + call stack + variables, "what is happening now", click-to-inspect
-- [ ] **Practice**: 3–5 questions per topic (e.g. "which call returns next?"), answered by clicking a node; replay the missed step
+- [x] **Home**: headline, large search box ("What do you want to understand?"), example chips, one live 3D demo; friendly "not supported yet" message with suggestions
+- [x] **Topic library**: cards grouped by category with difficulty and a 3D thumbnail; filters; "completed" mark
+- [x] **Explain**: large 3D scene, chapter list + short chapter text (real life → the parts → how calls stack up → how values return → common mistakes), "Simulate an example" exit button
+- [x] **Simulate**: input box, code panel, 3D call tree + call stack, "what is happening now", click-to-inspect (variables shown in the call inspector + step text)
+- [x] **Practice**: 3–5 questions per topic (e.g. "which call returns next?"), answered by clicking a node; replay the missed step
 
 **Done when:** the main path Home → Explain → Simulate → Practice works end to end on desktop and phone widths.
+Status: ✅ Home search + chips + "not supported yet" suggestions; `/library` filters, 3D thumbnails,
+completed mark; `/explain/[topic]` chapters + camera focus; `/simulate/[topic]` input box, code, 3D
+tree/stack/array/queue, inspector; `/practice/[topic]` generated questions, click-to-answer, replay,
+score summary. 125 tests pass; typecheck, lint and build pass; all 11 routes return HTTP 200; no
+dev-server warnings. Manual click-through at phone width is still worth a spot-check.
 
 ## Step A6 — AI search box and lesson pipeline (PRD Build order 3) · 0.5–1 day
 
-- [ ] Topic matching: typed question → supported lesson (saved lesson plays immediately)
-- [ ] If unsupported: server-side LLM writes chapter text and picks components against the lesson schema
-- [ ] "Any concept" lessons use the five general 3D parts (blocks, stack, tree, arrows, moving tokens) and are marked **AI-generated**
-- [ ] Validate every AI response against the schema; reject/repair or show a clear fallback
-- [ ] Save each generated lesson so it is paid for only once
-- [ ] Keep the AI key server-side; rate-limit requests
+- [x] Topic matching: typed question → supported lesson (saved lesson plays immediately)
+- [x] If unsupported: server-side LLM writes chapter text and picks components against the lesson schema
+- [x] "Any concept" lessons use the five general 3D parts (blocks, stack, tree, arrows, moving tokens) and are marked **AI-generated**
+- [x] Validate every AI response against the schema; reject/repair or show a clear fallback
+- [x] Save each generated lesson so it is paid for only once
+- [x] Keep the AI key server-side; rate-limit requests
 
 **Done when:** typing "How does recursion work?" opens the verified recursion lesson instantly, and an unsupported concept returns a valid AI-generated lesson or a friendly suggestion.
+Status: ✅ `HomeSearch` opens saved matches instantly; otherwise `POST /api/lessons/resolve` runs
+`src/lib/ai/resolve.ts`: saved check → rate limit (5 new/min per IP) → server-side LLM
+(`LLM_API_KEY`, never exposed) → schema + trace + five-general-parts validation (forced
+`reviewStatus: "ai-generated"`) → one repair retry → save once to `data/generated-lessons/` →
+open `/explain/<topic>` (AI-generated badge visible). No key / LLM failure / invalid output →
+friendly message + ready suggestions. New generic 3D scene mode renders blocks / tree / stack /
+tokens without recursion-only labels. 153 tests pass; typecheck, lint, build pass; full flow
+verified with a local fake LLM server. (Saved AI lessons use the server filesystem for now; durable
+storage moves to Supabase in Version 2.)
 
 ## Step A7 — Hackathon winning features (PRD Build order 4) · 0.5–1 day
 
-- [ ] **Predict mode** (must): lesson pauses and asks what happens next before revealing the step
-- [ ] **Mistake finder** (must): names the likely misunderstanding and replays that step
-- [ ] **Ask about this moment** (must): click a block and ask why it is there; answer is grounded in the trace
-- [ ] **Change and compare** (should): new inputs, or brute force beside optimal
-- [ ] **Fly into the call** (could): camera moves into a recursive call
-- [ ] Rule: if time runs short, drop compare and the camera effect first
+- [x] **Predict mode** (must): lesson pauses and asks what happens next before revealing the step
+- [x] **Mistake finder** (must): names the likely misunderstanding and replays that step
+- [x] **Ask about this moment** (must): click a block and ask why it is there; answer is grounded in the trace
+- [ ] **Change and compare** (should): new inputs, or brute force beside optimal (change input exists from A4; compare tab deferred per the PRD drop rule)
+- [ ] **Fly into the call** (could): camera moves into a recursive call (deferred per the PRD drop rule; "Follow active" + chapter camera focus already exist)
+- [x] Rule: if time runs short, drop compare and the camera effect first (applied: the three must-haves shipped first)
 
 **Done when:** predict, mistake finder and ask-about-this-moment work inside the Simulate player.
+Status: ✅ Predict mode (`src/lib/player/predict.ts` + panel in Simulate), Mistake finder
+(`POST /api/ai/mistake`, LLM with grounded heuristic fallback, "Replay step N" animation), Ask about
+this moment (`POST /api/ai/ask`, click call/cell/person → ground context → AI or trace answer).
+191 tests pass; typecheck, lint and build pass; dev endpoints verified. Optional
+Change-and-compare tab and Fly-into-call camera effect were dropped first, as the PRD instructs.
 
 ## Step A8 — Student test, demo video and submission (PRD Build order 5) · 1 day
 
