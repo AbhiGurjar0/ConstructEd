@@ -1,0 +1,77 @@
+{
+  "source": "Salvaged from the previous prototype's curated RAG notes. Use as grounding for lesson text and AI prompts.",
+  "concepts": [
+    {
+      "id": "recursion.definition",
+      "topic": "recursion",
+      "title": "Recursion and the call stack",
+      "text": "Recursion is a function that calls itself on a smaller input. Each pending call sits on the call stack, like a floor you climb. A base case stops the descent, and return values flow back down through every waiting call."
+    },
+    {
+      "id": "recursion.worked_example",
+      "topic": "recursion",
+      "title": "Worked example: factorial fact(4)",
+      "text": "fact(4) calls fact(3), which calls fact(2), which calls fact(1). fact(1) is the base case and returns 1. Then fact(2) returns 2, fact(3) returns 6, and fact(4) returns 24. The same pattern solves Fibonacci: fib(n) calls fib(n-1) and fib(n-2) until fib(0) and fib(1) are the base cases."
+    },
+    {
+      "id": "recursion.misconception",
+      "topic": "recursion",
+      "title": "Common misconception: order of returns",
+      "text": "Recursive calls do not return in the order they were made. The deepest call finishes first, then each waiting call resumes in reverse order. Tail recursion reuses the current stack frame when the recursive call is the last step."
+    },
+    {
+      "id": "binary_search.definition",
+      "topic": "binary_search",
+      "title": "Binary search on a sorted list",
+      "text": "Binary search finds a target in a sorted array by checking the middle element. If the target is smaller, discard the right half; if larger, discard the left half. Each comparison halves the search space, so the time complexity is O(log n)."
+    },
+    {
+      "id": "binary_search.worked_example",
+      "topic": "binary_search",
+      "title": "Worked example: find 23 in seven sorted values",
+      "text": "Sorted values 2, 5, 8, 12, 16, 23, 38. Check the middle, 12. Since 23 is larger, keep the right half 16, 23, 38. Check its middle, 23. Found in two comparisons instead of seven."
+    },
+    {
+      "id": "binary_search.misconception",
+      "topic": "binary_search",
+      "title": "Common misconception: binary search needs sorted input",
+      "text": "Binary search only works when the list is sorted. On unsorted data, discarding a half can throw away the target. Its cost is logarithmic: doubling the list adds just one comparison."
+    },
+    {
+      "id": "queue.definition",
+      "topic": "queue",
+      "title": "Queue: first in, first out",
+      "text": "A queue adds items at the back (enqueue) and removes them from the front (dequeue). A ticket counter serves people in arrival order: the first person in line is the first one served. A queue is used by breadth-first search."
+    },
+    {
+      "id": "queue.worked_example",
+      "topic": "queue",
+      "title": "Worked example: ticket counter",
+      "text": "People arrive and join the back of the line: A, then B, then C. The counter serves A first, then B, then C. If D arrives while B and C wait, D joins the back and is served last."
+    },
+    {
+      "id": "queue.misconception",
+      "topic": "queue",
+      "title": "Common misconception: queue vs stack order",
+      "text": "A queue is first in, first out; a stack is last in, first out. Changing a queue to a stack changes the order items leave, which changes what an algorithm visits first."
+    },
+    {
+      "id": "graph_search.definition",
+      "topic": "graph_search",
+      "title": "Graph search: BFS and DFS",
+      "text": "A graph is a set of nodes connected by edges, like rooms connected by doorways. Breadth-first search (BFS) explores all rooms one step away before going deeper, ring by ring. BFS uses a queue; DFS uses a stack. BFS finds the shortest path in an unweighted graph, and level-order traversal of a tree is BFS."
+    },
+    {
+      "id": "graph_search.worked_example",
+      "topic": "graph_search",
+      "title": "Worked example: BFS rings from room A",
+      "text": "From room A, ring one is its neighbours B and C. Ring two is every unvisited neighbour of B and C, such as D, E and F. BFS reaches every room by its shortest number of steps from A. Depth-first search (DFS) follows one corridor as deep as it goes, then backtracks, and can detect a cycle in a graph."
+    },
+    {
+      "id": "graph_search.misconception",
+      "topic": "graph_search",
+      "title": "Common misconception: BFS vs DFS order",
+      "text": "Within one ring, the visit order of BFS does not matter, as long as every room in the ring comes before the next ring. DFS instead dives down one path and backtracks only when it hits a dead end."
+    }
+  ]
+}
