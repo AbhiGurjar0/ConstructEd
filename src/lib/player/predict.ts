@@ -1,3 +1,4 @@
+import type { ReadingStep } from "./walkthrough";
 import type { Lesson, TraceEvent } from "@/lib/lesson/schema";
 
 /**
@@ -19,8 +20,10 @@ export type PredictionQuestion = {
   explanation: string;
 };
 
-function fallbackDistractor(event: TraceEvent): string {
+function fallbackDistractor(event: TraceEvent | ReadingStep): string {
   switch (event.type) {
+    case "code":
+      return "The function starts over with a new input.";
     case "call":
       return "No new block or call starts at this step.";
     case "return":
@@ -42,8 +45,11 @@ function fallbackDistractor(event: TraceEvent): string {
   }
 }
 
-export function buildPrediction(lesson: Lesson, stepIndex: number): PredictionQuestion | null {
-  const trace = lesson.trace;
+export function buildPrediction(
+  lesson: Lesson,
+  stepIndex: number,
+  trace: (TraceEvent | ReadingStep)[] = lesson.trace,
+): PredictionQuestion | null {
   const nextIndex = stepIndex + 1;
   if (stepIndex < 0 || nextIndex >= trace.length) return null;
 

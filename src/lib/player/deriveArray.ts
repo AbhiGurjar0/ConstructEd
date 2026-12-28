@@ -21,13 +21,28 @@ export type ArraySceneState = {
   result: number | undefined;
 };
 
-export function deriveArrayState(lesson: Lesson, requestedStep: number): ArraySceneState | null {
+export function deriveArrayState(lesson: Lesson, requestedStep: number, followAssignments = false): ArraySceneState | null {
   const values = lesson.data?.array;
   if (!values || values.length === 0) return null;
 
   const trace = lesson.trace;
-  const stepIndex = Math.min(Math.max(Math.trunc(requestedStep), 0), trace.length - 1);
+  const stepIndex = Math.min(Math.max(Math.trunc(requestedStep), followAssignments ? -1 : 0), trace.length - 1);
 
+  const event = trace[stepIndex];
+  if (event?.type === "update" && event.snapshot) {
+    const { cells, pointers } = event.snapshot;
+    const active = new Set(Object.values(pointers));
+    return {
+      values: cells,
+      states: Object.fromEntries(cells.map((_, i) => [i, active.has(i) ? "active" : "in-range"])),
+      pointers: Object.entries(pointers).map(([label, index]) => ({ label, index })),
+      foundIndex: null,
+      result: event.name === "result" && typeof event.value === "number" ? event.value : undefined,
+    };
+  }
+
+  let showLo = !followAssignments;
+  let showHi = !followAssignments;
   let lo = 0;
   let hi = values.length - 1;
   let mid: number | null = null;
@@ -39,9 +54,11 @@ export function deriveArrayState(lesson: Lesson, requestedStep: number): ArraySc
     const event = trace[i];
     if (event.type === "update") {
       if (event.name === "lo" && typeof event.value === "number") {
+        showLo = true;
         lo = event.value;
         mid = null;
       } else if (event.name === "hi" && typeof event.value === "number") {
+        showHi = true;
         hi = event.value;
         mid = null;
       } else if (event.name === "mid" && typeof event.value === "number") {
@@ -76,7 +93,8 @@ export function deriveArrayState(lesson: Lesson, requestedStep: number): ArraySc
 
   const pointers: ArrayPointer[] = [];
   if (result === undefined && lo <= hi) {
-    pointers.push({ label: "lo", index: lo }, { label: "hi", index: hi });
+    if (showLo) pointers.push({ label: "lo", index: lo });
+    if (showHi) pointers.push({ label: "hi", index: hi });
     if (mid !== null && mid >= lo && mid <= hi) {
       pointers.push({ label: "mid", index: mid });
     }

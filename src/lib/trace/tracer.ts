@@ -1,4 +1,4 @@
-import type { Primitive, TraceEvent } from "../lesson/schema";
+import type { LineNote, Primitive, Snapshot, TraceEvent } from "../lesson/schema";
 
 export const DEFAULT_MAX_EVENTS = 500;
 
@@ -29,6 +29,7 @@ function plainArgs(args: Primitive[]): string {
  */
 export class Recorder {
   readonly events: TraceEvent[] = [];
+  private pending: LineNote[] = [];
   private nextId = 1;
   private stack: { id: number; name: string; args: Primitive[] }[] = [];
   private readonly maxEvents: number;
@@ -37,11 +38,20 @@ export class Recorder {
     this.maxEvents = maxEvents;
   }
 
+  /** Record control flow without inventing a change to the scene. */
+  visit(line: number, description: string, effect?: LineNote["effect"]): void {
+    this.pending.push({ line, description, ...(effect ? { effect } : {}) });
+  }
+
   private push(event: TraceEvent): void {
     if (this.events.length >= this.maxEvents) {
       throw new TraceLimitError(
         `The trace reached ${this.maxEvents} steps. Use a smaller input.`,
       );
+    }
+    if (this.pending.length) {
+      event.before = this.pending;
+      this.pending = [];
     }
     this.events.push(event);
   }
@@ -145,9 +155,10 @@ export class Recorder {
     });
   }
 
-  update(name: string, value: Primitive, line?: number, description?: string): void {
+  update(name: string, value: Primitive, line?: number, description?: string, snapshot?: Snapshot): void {
     this.push({
       type: "update",
+      ...(snapshot ? { snapshot } : {}),
       name,
       value,
       description: description ?? `${name} is now ${plain(value)}.`,

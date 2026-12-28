@@ -7,10 +7,9 @@ import { findLessonForQuery } from "@/lib/lesson/search";
 import type { LessonSummary } from "@/lib/lesson/summary";
 
 const CHIPS = [
-  { label: "Factorial", query: "How does factorial work?" },
-  { label: "Binary search", query: "Explain binary search" },
-  { label: "Queue at a ticket counter", query: "Queue at a ticket counter" },
-  { label: "Merge sort", query: "How does merge sort work?" },
+  { id: "recursion", label: "Recursion", query: "How does recursion work?" },
+  { id: "binary-search", label: "Binary search", query: "Explain binary search" },
+  { id: "queue", label: "Queue", query: "Queue at a ticket counter" },
 ] as const;
 
 type Notice = {
@@ -27,7 +26,7 @@ type ApiResult = {
 };
 
 /**
- * Home search box (A5 + A6):
+ * Home search box (A5 + A6), restyled for the light Home page:
  * 1. saved lesson match -> opens instantly
  * 2. otherwise asks the server-side AI to build a new lesson file -> opens it (marked AI-generated)
  * 3. if AI is unavailable or fails -> friendly message with ready suggestions
@@ -35,6 +34,7 @@ type ApiResult = {
 export default function HomeSearch({ lessons }: { lessons: LessonSummary[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [activeChip, setActiveChip] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -98,34 +98,43 @@ export default function HomeSearch({ lessons }: { lessons: LessonSummary[] }) {
   }
 
   return (
-    <div className="home-search">
-      <form className="search-form" role="search" onSubmit={handleSubmit}>
+    <div className="home-v2-search">
+      <form className="home-v2-search-form" role="search" onSubmit={handleSubmit}>
         <label className="sr-only" htmlFor="home-search-input">
           What do you want to understand?
         </label>
         <input
           id="home-search-input"
-          className="search-input"
+          className="home-v2-search-input"
           type="search"
-          placeholder="What do you want to understand?"
+          placeholder='Try "binary search"'
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActiveChip(null);
+          }}
           autoComplete="off"
           disabled={busy}
         />
-        <button type="submit" className="btn btn-primary search-button" disabled={busy}>
-          {busy ? "Thinking…" : "Find lesson"}
+        <button
+          type="submit"
+          className="home-v2-show-me"
+          disabled={busy || query.trim().length === 0}
+        >
+          {busy ? "Thinking…" : "Show me"}
         </button>
       </form>
 
-      <div className="search-chips" aria-label="Example topics">
+      <div className="home-v2-chips" aria-label="Example topics">
         {CHIPS.map((chip) => (
           <button
-            key={chip.label}
+            key={chip.id}
             type="button"
-            className="chip"
+            className={`home-v2-chip${activeChip === chip.id ? " active" : ""}`}
+            aria-pressed={activeChip === chip.id}
             disabled={busy}
             onClick={() => {
+              setActiveChip(chip.id);
               setQuery(chip.query);
               void search(chip.query);
             }}
@@ -135,24 +144,22 @@ export default function HomeSearch({ lessons }: { lessons: LessonSummary[] }) {
         ))}
       </div>
 
-      <p className="input-help" role="status" aria-live="polite">
-        {busy
-          ? "Asking the AI to build a new 3D lesson for this concept…"
-          : "Saved lessons open instantly. New concepts are built by AI and marked AI-generated."}
+      <p className="home-v2-status" role="status" aria-live="polite">
+        {busy ? "Asking the AI to build a new 3D lesson for this concept…" : ""}
       </p>
 
       {notice ? (
-        <div className="not-found" role="status">
+        <div className="home-v2-notice" role="status">
           <p>
             <strong>“{notice.query}”</strong> — {notice.message}
           </p>
           {notice.suggestions.length > 0 ? (
-            <div className="search-chips">
+            <div className="home-v2-chips">
               {notice.suggestions.map((lesson) => (
                 <Link
                   key={lesson.topic}
                   href={`/explain/${lesson.topic}`}
-                  className="chip chip-link"
+                  className="home-v2-chip chip-link"
                 >
                   {lesson.title}
                 </Link>
@@ -161,12 +168,6 @@ export default function HomeSearch({ lessons }: { lessons: LessonSummary[] }) {
           ) : null}
         </div>
       ) : null}
-
-      <p className="home-browse">
-        <Link href="/library" className="text-link">
-          Browse all topics in the library →
-        </Link>
-      </p>
     </div>
   );
 }

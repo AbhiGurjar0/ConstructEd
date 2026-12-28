@@ -50,6 +50,18 @@ export function buildPracticeQuestions(lesson: Lesson): PracticeQuestion[] {
   if (lesson.components.includes("callTree") || lesson.components.includes("callStack")) {
     return buildRecursionQuestions(lesson);
   }
+  if (lesson.data?.questions) {
+    return lesson.data.questions.map(({ index, prompt, explanation }, i) => {
+      const target = lesson.trace.findIndex(event => event.type === "update" && event.snapshot &&
+        Object.values(event.snapshot.pointers).includes(index));
+      const replayTo = target < 0 ? Math.min(3, lesson.trace.length - 1) : target;
+      return {
+        id: lesson.topic + "-" + i, prompt, explanation,
+        sceneStep: 0, replayFrom: Math.max(0, replayTo - 3), replayTo,
+        answer: { kind: "cell", indices: [index] },
+      };
+    });
+  }
   if (lesson.data?.array) return buildArrayQuestions(lesson);
   if (lesson.components.includes("queue")) return buildQueueQuestions(lesson);
   return [];

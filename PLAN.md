@@ -80,11 +80,12 @@ Status: ✅ `src/lib/lesson/schema.ts` (Zod + integrity checks), `content/lesson
 **Player (every lesson uses this one)**
 
 - [x] Zustand store: current step, playing, speed, input
-- [x] Play / pause, step forward / back, timeline slider, speed (0.5×, 1×, 2×), restart
+- [x] Play / pause, step forward / back, timeline slider, speed (0.5×, 1×, 2×), restart, visible countdown and replay from the last step
 - [x] Code panel with the current line highlighted and a one-line "what is happening now"
 - [x] Camera: orbit controls, reset camera, follow mode (keeps the active item in view)
 - [x] Click an item to inspect that call's values and parent
 - [x] Every step has text; colour is never the only signal
+- [x] Show the selected step’s values on dotted paths between the calculation, variable cards and 3D scene. Keep arrowheads visible with reduced motion.
 
 **Done when:** the factorial trace plays end to end in 3D and you can stop, rewind and jump to any step.
 Status: ✅ `/simulate/factorial` plays the 6-step trace in 3D (call tree, call stack, return token,
@@ -179,6 +180,8 @@ Change-and-compare tab and Fly-into-call camera effect were dropped first, as th
 - [ ] Input limits for every topic; tests for every trace
 
 ## Step B2 — Version 2 topics and pages
+
+- [x] Add 20 advanced lessons with bounded array inputs, recorded execution, line explanations and practice across five categories. See the topic list in HOW_IT_WORKS.md.
 
 - [ ] Arrays, stack, queue, linked list, sorting, binary trees
 - [ ] Typed plain-language concept input for all supported topics

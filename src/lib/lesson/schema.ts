@@ -39,9 +39,22 @@ export type InputValue = number | string | number[];
 export const ArrayValueSchema = z.union([z.number(), z.string()]);
 export type ArrayValue = z.infer<typeof ArrayValueSchema>;
 
+const ArrayViewSchema = z.enum([
+  "histogram", "minimums", "rain", "window", "shortest", "balloons", "matrix",
+  "palindrome", "coins", "prices", "rising", "fenwick", "segments", "split",
+  "heap", "merge", "partition", "pattern", "prefix", "mirror",
+]);
+export type ArrayView = z.infer<typeof ArrayViewSchema>;
+
 /** Static data a component needs (for example the sorted array for binary search). */
 export const LessonDataSchema = z.strictObject({
+  view: ArrayViewSchema.optional(),
   array: z.array(ArrayValueSchema).min(1).max(32).optional(),
+  questions: z.array(z.strictObject({
+    index: z.number().int().nonnegative(),
+    prompt: z.string().min(1).max(240),
+    explanation: z.string().min(1).max(240),
+  })).min(3).max(5).optional(),
 });
 
 export const ChapterSchema = z.strictObject({
@@ -61,6 +74,9 @@ export const InputSchema = z.strictObject({
   /** Inclusive limits for `number` inputs. */
   min: z.number().int().optional(),
   max: z.number().int().optional(),
+  items: z.strictObject({
+    minLength: z.number().int().positive(), min: z.number().int(), max: z.number().int(),
+  }).optional(),
   /** Maximum length for `string` or `numberArray` inputs. */
   maxLength: z.number().int().positive().optional(),
 });
@@ -68,7 +84,27 @@ export type LessonInput = z.infer<typeof InputSchema>;
 
 const LineSchema = z.number().int().min(1);
 const DescriptionSchema = z.string().trim().min(1).max(240);
+// Operations between 3D events. Values come from the running program, never
+// from parsing the explanation or evaluating the displayed source.
+const Identifier = z.string().trim().min(1).max(40);
+const RuntimeValue = z.union([PrimitiveSchema, z.array(ArrayValueSchema).max(32)]);
+const Reads = z.array(Identifier).max(8).optional();
+const Effect = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("define"), name: Identifier, parameters: z.array(Identifier).max(8) }),
+  z.strictObject({ kind: z.literal("enter"), args: z.array(RuntimeValue).max(8) }),
+  z.strictObject({ kind: z.literal("create"), reads: Reads, name: Identifier, value: RuntimeValue, source: Identifier }),
+  z.strictObject({ kind: z.literal("end"), name: Identifier }),
+  z.strictObject({ kind: z.literal("check"), reads: Reads, expression: Identifier, result: z.boolean(), next: Identifier }),
+  z.strictObject({ kind: z.literal("evaluate"), reads: Reads, expression: Identifier, value: PrimitiveSchema, source: Identifier }),
+]);
+const LineNoteSchema = z.strictObject({
+  line: LineSchema, description: DescriptionSchema, effect: Effect.optional(),
+});
+export type LineNote = z.infer<typeof LineNoteSchema>;
+
 const EventBase = {
+  /** Source lines visited since the previous scene change. */
+  before: z.array(LineNoteSchema).max(80).optional(),
   /** Plain-language one-liner shown for every step. Required for accessibility. */
   description: DescriptionSchema,
   /** 1-based line in `code`, when the lesson shows code. */
@@ -129,10 +165,18 @@ export const DequeueEventSchema = z.strictObject({
   label: z.string().trim().min(1).max(60).optional(),
 });
 
+const SnapshotSchema = z.strictObject({
+  cells: z.array(z.number()).min(1).max(7),
+  pointers: z.record(Identifier, z.number().int().nonnegative()),
+  locals: z.record(Identifier, z.union([z.number(), z.array(z.number()).max(32)])),
+});
+export type Snapshot = z.infer<typeof SnapshotSchema>;
+
 /** A variable or cell changes value. */
 export const UpdateEventSchema = z.strictObject({
   ...EventBase,
   type: z.literal("update"),
+  snapshot: SnapshotSchema.optional(),
   name: z.string().trim().min(1).max(60),
   value: PrimitiveSchema,
 });
@@ -184,6 +228,7 @@ export const LessonSchema = z.strictObject({
   chapters: z.array(ChapterSchema).min(1).max(12),
   /** Source lines shown in the code panel; trace `line` is 1-based into this. */
   code: z.array(z.string().max(200)).min(1).max(80).optional(),
+  lineExplanations: z.array(z.string().trim().min(1).max(500)).min(1).max(80).optional(),
   /** Verified DSA lessons have one input; AI "any concept" lessons may omit it. */
   input: InputSchema.optional(),
   /** Component-specific static data (e.g. the array for binary search). */
@@ -222,6 +267,12 @@ export function checkLessonIntegrity(lesson: Lesson): string[] {
     seenComponents.add(component);
   });
 
+  if (lesson.lineExplanations && lesson.lineExplanations.length !== lesson.code?.length) {
+    errors.push("lineExplanations: provide exactly one explanation for each line of code");
+  }
+  if (lesson.data?.questions?.some(q => q.index >= (lesson.data?.array?.length ?? 0))) {
+    errors.push("data.questions: each answer must point to an input cell");
+  }
   if (lesson.input) checkInput(lesson.input, errors);
   checkTrace(lesson, errors);
   return errors;
@@ -229,6 +280,11 @@ export function checkLessonIntegrity(lesson: Lesson): string[] {
 
 function checkInput(input: LessonInput, errors: string[]): void {
   const { default: value, min, max, maxLength } = input;
+  const limits = input.items;
+  if (limits && (!Array.isArray(value) || value.length < limits.minLength ||
+    value.some(x => !Number.isInteger(x) || x < limits.min || x > limits.max))) {
+    errors.push("input.items: the default must meet the array length and integer limits");
+  }
 
   if (input.type === "number") {
     if (typeof value !== "number") {
@@ -293,6 +349,18 @@ function checkTrace(lesson: Lesson, errors: string[]): void {
   lesson.trace.forEach((event, i) => {
     const at = `trace.${i}`;
 
+    if (event.type === "update" && event.snapshot) {
+      const { cells, pointers } = event.snapshot;
+      if (event.name !== "a" && event.name !== "result" && !Object.hasOwn(event.snapshot.locals, event.name)) {
+        errors.push(`${at}.snapshot: missing value for ${event.name}`);
+      }
+      if (cells.length !== lesson.data?.array?.length || Object.values(pointers).some(i => i >= cells.length)) {
+        errors.push(`${at}.snapshot: check array size and pointer positions`);
+      }
+    }
+    event.before?.forEach((note, index) => {
+      if (note.line > codeLength) errors.push(`${at}.before.${index}.line: missing source line`);
+    });
     if (event.line !== undefined) {
       if (lesson.code === undefined) {
         errors.push(`${at}.line: line ${event.line} needs a code panel, but the lesson has no code`);

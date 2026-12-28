@@ -1,0 +1,1459 @@
+{
+  "version": "1",
+  "topic": "heap-sort",
+  "title": "Heap sort",
+  "summary": "Sort values by building a max heap and repeatedly moving its largest item to the end.",
+  "keywords": [
+    "heapsort",
+    "max heap",
+    "heap sort"
+  ],
+  "category": "sorting-and-selection",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Sort values by building a max heap and repeatedly moving its largest item to the end. Start with [4, 1, 3, 5, 2]."
+    },
+    {
+      "title": "How it works",
+      "text": "An array can represent a complete tree. The children of i are 2i + 1 and 2i + 2. Repair a parent by swapping it with its larger child until it dominates both. After building the heap, shrink its active prefix with each extraction."
+    },
+    {
+      "title": "Time and space",
+      "text": "Building the heap costs O(n) time. The extraction phase costs O(n log n) time. Iterative repair uses O(1) extra space. The sorted suffix must stay outside the heap."
+    },
+    {
+      "title": "Check the result",
+      "text": "heapSort returns [1, 2, 3, 4, 5]. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function heapSort(a) {",
+    "  let size = a.length, start = Math.floor(size / 2);",
+    "  while (size > 1) {",
+    "    if (start > 0) {",
+    "      start--;",
+    "    } else {",
+    "      size--;",
+    "      [a[0], a[size]] = [a[size], a[0]];",
+    "    }",
+    "    let i = start;",
+    "    while (2 * i + 1 < size) {",
+    "      let child = 2 * i + 1;",
+    "      if (child + 1 < size && a[child + 1] > a[child]) child++;",
+    "      if (a[i] >= a[child]) break;",
+    "      [a[i], a[child]] = [a[child], a[i]];",
+    "      i = child;",
+    "    }",
+    "  }",
+    "  return a;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Sort values by building a max heap and repeatedly moving its largest item to the end.",
+    "Leaves are already valid heaps. Start just beyond the last parent.",
+    "First repair each parent. Then extract the maximum until one value remains.",
+    "During construction there is another parent to repair.",
+    "Move backward to the next parent.",
+    "With all parents repaired, the root is the maximum.",
+    "Shorten the active heap to reserve the final slot.",
+    "Swap the root with the last unsorted cell.",
+    "Repair begins at the chosen parent or at the new root.",
+    "Follow the displaced value as it moves down the tree.",
+    "Stop at a leaf with no remaining children.",
+    "Start with the left child.",
+    "Prefer the right child when it exists and is larger.",
+    "A parent at least as large as both children needs no repair.",
+    "Let the larger child rise and move the parent down.",
+    "Continue below the new parent.",
+    "This subtree is now ordered.",
+    "The remaining single element is already in place.",
+    "Return the ascending array.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      4,
+      1,
+      3,
+      5,
+      2
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "heap",
+    "array": [
+      4,
+      1,
+      3,
+      5,
+      2
+    ],
+    "questions": [
+      {
+        "index": 1,
+        "prompt": "Which position is the last parent in a five-cell heap?",
+        "explanation": "Index 1 has children 3 and 4."
+      },
+      {
+        "index": 3,
+        "prompt": "Which initial cell must eventually reach the root of the max heap?",
+        "explanation": "5 is the largest value."
+      },
+      {
+        "index": 4,
+        "prompt": "Where should the first extracted maximum finish?",
+        "explanation": "The rightmost cell starts the sorted suffix."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function heapSort. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "heapSort",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [4, 1, 3, 5, 2]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[4, 1, 3, 5, 2]"
+    },
+    {
+      "description": "size = 5 · start = 2",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 5,
+          "start": 2
+        }
+      },
+      "name": "size",
+      "value": 5
+    },
+    {
+      "description": "size = 5 · start = 2",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 5,
+          "start": 2
+        }
+      },
+      "name": "size",
+      "value": 5
+    },
+    {
+      "description": "start = 2 · size = 5",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "start": 2,
+          "size": 5
+        }
+      },
+      "name": "start",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 1 · start = 1 · size = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {
+          "parent": 1
+        },
+        "locals": {
+          "start": 1,
+          "size": 5
+        }
+      },
+      "name": "start",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · size = 5",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · size = 5",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 5 · a[1] = 1 · child = 3 · i = 1",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {
+          "child": 3,
+          "i": 1
+        },
+        "locals": {
+          "child": 3,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 5 · a[1] = 1 · child = 3 · i = 1",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          1,
+          3,
+          5,
+          2
+        ],
+        "pointers": {
+          "child": 3,
+          "i": 1
+        },
+        "locals": {
+          "child": 3,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 3
+    },
+    {
+      "description": "The array becomes [4, 5, 3, 1, 2].",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 1,
+          "child": 3
+        },
+        "locals": {
+          "i": 1,
+          "child": 3
+        }
+      },
+      "name": "a",
+      "value": "[4, 5, 3, 1, 2]"
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · size = 5",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "size = 5 · start = 1",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 5,
+          "start": 1
+        }
+      },
+      "name": "start",
+      "value": 1
+    },
+    {
+      "description": "start = 1 · size = 5",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "start": 1,
+          "size": 5
+        }
+      },
+      "name": "start",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 4 · start = 0 · size = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "parent": 0
+        },
+        "locals": {
+          "start": 0,
+          "size": 5
+        }
+      },
+      "name": "start",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 4 · i = 0 · size = 5",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 4 · i = 0 · size = 5",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 5 · a[0] = 4 · child = 1 · i = 0",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 5 · a[0] = 4 · child = 1 · i = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [5, 4, 3, 1, 2].",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 0,
+          "child": 1
+        },
+        "locals": {
+          "i": 0,
+          "child": 1
+        }
+      },
+      "name": "a",
+      "value": "[5, 4, 3, 1, 2]"
+    },
+    {
+      "description": "a[1] = 4 · i = 1 · size = 5",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · i = 1 · size = 5",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 5
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 1 · a[1] = 4 · child = 3 · i = 1",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "child": 3,
+          "i": 1
+        },
+        "locals": {
+          "child": 3,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 2 · a[1] = 4 · child = 4 · i = 1",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "child": 4,
+          "i": 1
+        },
+        "locals": {
+          "child": 4,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 4
+    },
+    {
+      "description": "size = 5 · start = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 5,
+          "start": 0
+        }
+      },
+      "name": "size",
+      "value": 5
+    },
+    {
+      "description": "a[4] = 2 · size = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          5,
+          4,
+          3,
+          1,
+          2
+        ],
+        "pointers": {
+          "last": 4
+        },
+        "locals": {
+          "size": 4
+        }
+      },
+      "name": "size",
+      "value": 4
+    },
+    {
+      "description": "The array becomes [2, 4, 3, 1, 5].",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "root": 0,
+          "last": 4
+        },
+        "locals": {
+          "size": 4
+        }
+      },
+      "name": "a",
+      "value": "[2, 4, 3, 1, 5]"
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · size = 4",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 4
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · size = 4",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 4
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 4 · a[0] = 2 · child = 1 · i = 0",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · a[0] = 2 · child = 1 · i = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [4, 2, 3, 1, 5].",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "i": 0,
+          "child": 1
+        },
+        "locals": {
+          "i": 0,
+          "child": 1
+        }
+      },
+      "name": "a",
+      "value": "[4, 2, 3, 1, 5]"
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · size = 4",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 4
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · size = 4",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 4
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 1 · a[1] = 2 · child = 3 · i = 1",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "child": 3,
+          "i": 1
+        },
+        "locals": {
+          "child": 3,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · a[1] = 2 · child = 3 · i = 1",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "child": 3,
+          "i": 1
+        },
+        "locals": {
+          "child": 3,
+          "i": 1
+        }
+      },
+      "name": "child",
+      "value": 3
+    },
+    {
+      "description": "size = 4 · start = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 4,
+          "start": 0
+        }
+      },
+      "name": "size",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 1 · size = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "last": 3
+        },
+        "locals": {
+          "size": 3
+        }
+      },
+      "name": "size",
+      "value": 3
+    },
+    {
+      "description": "The array becomes [1, 2, 3, 4, 5].",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "root": 0,
+          "last": 3
+        },
+        "locals": {
+          "size": 3
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · size = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 3
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · size = 3",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 3
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · a[0] = 1 · child = 1 · i = 0",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 3 · a[0] = 1 · child = 2 · i = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "child": 2,
+          "i": 0
+        },
+        "locals": {
+          "child": 2,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 2
+    },
+    {
+      "description": "The array becomes [3, 2, 1, 4, 5].",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0,
+          "child": 2
+        },
+        "locals": {
+          "i": 0,
+          "child": 2
+        }
+      },
+      "name": "a",
+      "value": "[3, 2, 1, 4, 5]"
+    },
+    {
+      "description": "a[2] = 1 · i = 2 · size = 3",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "size": 3
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "size = 3 · start = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 3,
+          "start": 0
+        }
+      },
+      "name": "start",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 1 · size = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          1,
+          4,
+          5
+        ],
+        "pointers": {
+          "last": 2
+        },
+        "locals": {
+          "size": 2
+        }
+      },
+      "name": "size",
+      "value": 2
+    },
+    {
+      "description": "The array becomes [1, 2, 3, 4, 5].",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "root": 0,
+          "last": 2
+        },
+        "locals": {
+          "size": 2
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · size = 2",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 2
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · size = 2",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 2
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · a[0] = 1 · child = 1 · i = 0",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · a[0] = 1 · child = 1 · i = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "child": 1,
+          "i": 0
+        },
+        "locals": {
+          "child": 1,
+          "i": 0
+        }
+      },
+      "name": "child",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [2, 1, 3, 4, 5].",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0,
+          "child": 1
+        },
+        "locals": {
+          "i": 0,
+          "child": 1
+        }
+      },
+      "name": "a",
+      "value": "[2, 1, 3, 4, 5]"
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · size = 2",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "size": 2
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "size = 2 · start = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          3,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 2,
+          "start": 0
+        }
+      },
+      "name": "start",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 1 · size = 1",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "last": 1
+        },
+        "locals": {
+          "size": 1
+        }
+      },
+      "name": "size",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [1, 2, 3, 4, 5].",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "root": 0,
+          "last": 1
+        },
+        "locals": {
+          "size": 1
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · size = 1",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "size": 1
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "heapSort returns [1, 2, 3, 4, 5].",
+      "line": 19,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": "[1, 2, 3, 4, 5]"
+    }
+  ]
+}

@@ -1,0 +1,692 @@
+{
+  "version": "1",
+  "topic": "trapping-rain-water",
+  "title": "Trapping rain water",
+  "summary": "Measure how much water fits between bars after a storm.",
+  "keywords": [
+    "rainwater",
+    "trap rain water",
+    "trapping rainwater",
+    "two pointers"
+  ],
+  "category": "stacks-and-queues",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Measure how much water fits between bars after a storm. Start with [3, 0, 2, 0, 4]."
+    },
+    {
+      "title": "How it works",
+      "text": "Start on both outer walls. The shorter side has a guaranteed boundary on the other side, so its water level is already determined. Carry the highest wall seen from that direction and move inward."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each bar is processed once in O(n) time. Four counters and a total use O(1) extra space. A taller bar becomes the new wall before measuring its depth."
+    },
+    {
+      "title": "Check the result",
+      "text": "rainWater returns 7. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function rainWater(a) {",
+    "  let l = 0, r = a.length - 1;",
+    "  let left = 0, right = 0, water = 0;",
+    "  while (l < r) {",
+    "    if (a[l] <= a[r]) {",
+    "      left = Math.max(left, a[l]);",
+    "      water += left - a[l];",
+    "      l++;",
+    "    } else {",
+    "      right = Math.max(right, a[r]);",
+    "      water += right - a[r];",
+    "      r--;",
+    "    }",
+    "  }",
+    "  return water;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Measure how much water fits between bars after a storm.",
+    "Place one pointer at each outside wall.",
+    "Track both high walls and all water counted so far.",
+    "Continue until the two pointers meet.",
+    "The right boundary is high enough to settle the left side.",
+    "Keep the tallest wall seen from the left.",
+    "The gap below that wall fills with water.",
+    "Move past the measured bar.",
+    "A shorter right boundary lets us settle that side instead.",
+    "Update the highest wall seen from the right.",
+    "Add the depth at the right pointer.",
+    "Move one position toward the left.",
+    "One bar is complete.",
+    "The meeting point needs no more water.",
+    "Return the total number of units trapped.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      3,
+      0,
+      2,
+      0,
+      4
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "rain",
+    "array": [
+      3,
+      0,
+      2,
+      0,
+      4
+    ],
+    "questions": [
+      {
+        "index": 0,
+        "prompt": "Which of the two outside walls is shorter?",
+        "explanation": "The left wall is 3 units high and the right is 4."
+      },
+      {
+        "index": 2,
+        "prompt": "Which interior bar traps exactly one unit?",
+        "explanation": "Water rises to 3 over the bar of height 2."
+      },
+      {
+        "index": 4,
+        "prompt": "Which bar is the highest boundary?",
+        "explanation": "The rightmost bar reaches height 4."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function rainWater. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "rainWater",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [3, 0, 2, 0, 4]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[3, 0, 2, 0, 4]"
+    },
+    {
+      "description": "a[0] = 3 · a[4] = 4 · l = 0 · r = 4",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · a[4] = 4 · left = 0 · right = 0 · water = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "left": 0,
+          "right": 0,
+          "water": 0
+        }
+      },
+      "name": "left",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · a[4] = 4 · l = 0 · r = 4 · water = 0",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4,
+          "water": 0
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · a[4] = 4 · left = 0 · water = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "left": 0,
+          "water": 0
+        }
+      },
+      "name": "left",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · left = 3 · water = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "left": 3,
+          "water": 0
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 3 · water = 0 · left = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "water": 0,
+          "left": 3
+        }
+      },
+      "name": "water",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 0 · a[4] = 4 · l = 1 · water = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 4
+        },
+        "locals": {
+          "l": 1,
+          "water": 0
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 0 · a[4] = 4 · l = 1 · r = 4 · water = 0",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 4
+        },
+        "locals": {
+          "l": 1,
+          "r": 4,
+          "water": 0
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[1] = 0 · a[4] = 4 · left = 3 · water = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 4
+        },
+        "locals": {
+          "left": 3,
+          "water": 0
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 0 · left = 3 · water = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "left": 3,
+          "water": 0
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 0 · water = 3 · left = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "water": 3,
+          "left": 3
+        }
+      },
+      "name": "water",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 2 · a[4] = 4 · l = 2 · water = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 4
+        },
+        "locals": {
+          "l": 2,
+          "water": 3
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · a[4] = 4 · l = 2 · r = 4 · water = 3",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 4
+        },
+        "locals": {
+          "l": 2,
+          "r": 4,
+          "water": 3
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[2] = 2 · a[4] = 4 · left = 3 · water = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 4
+        },
+        "locals": {
+          "left": 3,
+          "water": 3
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 2 · left = 3 · water = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "left": 3,
+          "water": 3
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 2 · water = 4 · left = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "water": 4,
+          "left": 3
+        }
+      },
+      "name": "water",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 0 · a[4] = 4 · l = 3 · water = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 3,
+          "r": 4
+        },
+        "locals": {
+          "l": 3,
+          "water": 4
+        }
+      },
+      "name": "l",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 0 · a[4] = 4 · l = 3 · r = 4 · water = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 3,
+          "r": 4
+        },
+        "locals": {
+          "l": 3,
+          "r": 4,
+          "water": 4
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 0 · a[4] = 4 · left = 3 · water = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 3,
+          "r": 4
+        },
+        "locals": {
+          "left": 3,
+          "water": 4
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 0 · left = 3 · water = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 3
+        },
+        "locals": {
+          "left": 3,
+          "water": 4
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 0 · water = 7 · left = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 3
+        },
+        "locals": {
+          "water": 7,
+          "left": 3
+        }
+      },
+      "name": "water",
+      "value": 7
+    },
+    {
+      "description": "a[4] = 4 · l = 4 · water = 7",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {
+          "l": 4,
+          "r": 4
+        },
+        "locals": {
+          "l": 4,
+          "water": 7
+        }
+      },
+      "name": "l",
+      "value": 4
+    },
+    {
+      "description": "rainWater returns 7.",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          0,
+          2,
+          0,
+          4
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 7
+    }
+  ]
+}

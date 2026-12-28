@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, type ComponentRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import type { StepClock } from "./useStepClock";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 
@@ -43,4 +45,17 @@ export default function Arrow({ from, to, color = "#94a3b8" }: Props) {
       </mesh>
     </group>
   );
+}
+
+/** Point order sets the direction. Use the trace clock so a finished step
+ * or a reduced-motion scene holds its dots still. */
+export function FlowLine({ points, clock, color = "#5165cb" }: {
+  points: Vec3[]; clock?: StepClock; color?: string;
+}) {
+  const line = useRef<ComponentRef<typeof Line>>(null);
+  useFrame(() => {
+    if (line.current) line.current.material.dashOffset = clock ? -clock.current * 1.6 : 0;
+  });
+  return <Line ref={line} points={points} dashed dashSize={.052} gapSize={.115}
+    lineWidth={2.6} color={color} />;
 }

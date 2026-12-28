@@ -5,6 +5,7 @@ import { formatArgs, formatValue } from "@/lib/player/format";
 
 type Props = {
   call: CallNode | null;
+  startStep: number;
   parent: CallNode | null;
   onClose: () => void;
 };
@@ -14,7 +15,7 @@ function callTitle(call: CallNode): string {
 }
 
 /** Details for a call block the learner clicked in the 3D scene. */
-export default function CallInspector({ call, parent, onClose }: Props) {
+export default function CallInspector({ call, parent, startStep, onClose }: Props) {
   if (!call) return null;
 
   const status = call.isBase ? `base case (${call.status})` : call.status;
@@ -49,7 +50,7 @@ export default function CallInspector({ call, parent, onClose }: Props) {
         <dt>Parent</dt>
         <dd>{parent ? callTitle(parent) : "none (top-level call)"}</dd>
         <dt>Starts at step</dt>
-        <dd>{call.callStep + 1}</dd>
+        <dd>{startStep}</dd>
         <dt>Return value</dt>
         <dd>{returnText}</dd>
       </dl>

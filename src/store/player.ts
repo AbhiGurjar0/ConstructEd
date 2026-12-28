@@ -1,3 +1,4 @@
+import { buildWalkthrough, type PlayerStep } from "@/lib/player/walkthrough";
 import { create } from "zustand";
 import type { InputValue, Lesson } from "@/lib/lesson/schema";
 
@@ -9,6 +10,7 @@ export type PlaybackSpeed = (typeof SPEEDS)[number];
 type PlayerState = {
   topic: string | null;
   totalSteps: number;
+  timeline: PlayerStep[];
   stepIndex: number;
   playing: boolean;
   speed: PlaybackSpeed;
@@ -38,6 +40,7 @@ type PlayerState = {
 export const usePlayerStore = create<PlayerState>((set, get) => ({
   topic: null,
   totalSteps: 1,
+  timeline: [],
   stepIndex: 0,
   playing: false,
   speed: 1,
@@ -46,20 +49,28 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   selectedCallId: null,
   cameraResetCount: 0,
 
-  loadLesson: (lesson) =>
+  loadLesson: (lesson) => {
+    const timeline = buildWalkthrough(lesson);
     set({
       topic: lesson.topic,
-      totalSteps: lesson.trace.length,
+      timeline,
+      totalSteps: timeline.length,
       stepIndex: 0,
       playing: false,
       inputValue: lesson.input?.default ?? 0,
       follow: false,
       selectedCallId: null,
-    }),
+    });
+  },
 
   play: () => {
     const { stepIndex, totalSteps } = get();
-    set({ playing: true, stepIndex: stepIndex >= totalSteps - 1 ? 0 : stepIndex });
+    if (totalSteps <= 1) return;
+    if (stepIndex >= totalSteps - 1) {
+      set({ playing: true, stepIndex: 0, selectedCallId: null });
+    } else {
+      set({ playing: true });
+    }
   },
 
   pause: () => set({ playing: false }),
@@ -72,25 +83,14 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }
   },
 
-  next: () => {
-    const { stepIndex, totalSteps } = get();
-    if (stepIndex >= totalSteps - 1) {
-      set({ playing: false });
-      return;
-    }
-    set({ stepIndex: stepIndex + 1 });
-  },
+  next: () => get().goTo(get().stepIndex + 1),
 
-  previous: () => {
-    const { stepIndex } = get();
-    if (stepIndex <= 0) return;
-    set({ stepIndex: stepIndex - 1 });
-  },
+  previous: () => get().goTo(get().stepIndex - 1),
 
   goTo: (index) => {
     const { totalSteps } = get();
     const clamped = Math.min(Math.max(Math.trunc(index), 0), totalSteps - 1);
-    set({ stepIndex: clamped });
+    set({ stepIndex: clamped, playing: get().playing && clamped < totalSteps - 1 });
   },
 
   restart: () => set({ stepIndex: 0, playing: false, selectedCallId: null }),

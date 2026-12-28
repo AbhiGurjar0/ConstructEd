@@ -1,0 +1,854 @@
+{
+  "version": "1",
+  "topic": "stock-two-transactions",
+  "title": "Stock trading with two transactions",
+  "summary": "Maximize profit from at most two purchases and two sales while holding at most one share.",
+  "keywords": [
+    "stock iii",
+    "two transactions",
+    "buy and sell stock",
+    "stock profit"
+  ],
+  "category": "dynamic-programming",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Maximize profit from at most two purchases and two sales while holding at most one share. Start with [3, 2, 6, 5, 0, 3]."
+    },
+    {
+      "title": "How it works",
+      "text": "Track the best cash balance after the first buy, first sale, second buy and second sale. Buying subtracts today’s price. Selling adds it back. Each state may also choose to wait."
+    },
+    {
+      "title": "Time and space",
+      "text": "Four balances suffice for O(1) extra space and O(n) time. Buying and selling on the same day adds zero profit, so these updates can safely share the current day."
+    },
+    {
+      "title": "Check the result",
+      "text": "stockProfit returns 7. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function stockProfit(a) {",
+    "  let buy1 = -a[0], buy2 = -a[0];",
+    "  let sell1 = 0, sell2 = 0;",
+    "  for (let i = 1; i < a.length; i++) {",
+    "    buy1 = Math.max(buy1, -a[i]);",
+    "    sell1 = Math.max(sell1, buy1 + a[i]);",
+    "    buy2 = Math.max(buy2, sell1 - a[i]);",
+    "    sell2 = Math.max(sell2, buy2 + a[i]);",
+    "  }",
+    "  return sell2;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Maximize profit from at most two purchases and two sales while holding at most one share.",
+    "A purchase on day zero leaves a negative cash balance.",
+    "Trading is optional, so zero profit is always possible.",
+    "Consider every later day in chronological order.",
+    "Keep the cheapest first purchase so far.",
+    "Either wait or sell the first share today.",
+    "Use the first profit to fund a second purchase.",
+    "Either wait or sell the second share today.",
+    "All prices have been considered.",
+    "Return the best profit with up to two completed trades.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      3,
+      2,
+      6,
+      5,
+      0,
+      3
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "prices",
+    "array": [
+      3,
+      2,
+      6,
+      5,
+      0,
+      3
+    ],
+    "questions": [
+      {
+        "index": 1,
+        "prompt": "Where should the first purchase happen to benefit from the first peak?",
+        "explanation": "Buying at 2 before selling at 6 gains 4."
+      },
+      {
+        "index": 2,
+        "prompt": "Where is the first sale most profitable?",
+        "explanation": "6 is the first peak."
+      },
+      {
+        "index": 4,
+        "prompt": "Which day offers the cheapest second purchase?",
+        "explanation": "The price drops to 0 before recovering to 3."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function stockProfit. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "stockProfit",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [3, 2, 6, 5, 0, 3]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[3, 2, 6, 5, 0, 3]"
+    },
+    {
+      "description": "a[0] = 3 · buy1 = -3 · buy2 = -3",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "day": 0
+        },
+        "locals": {
+          "buy1": -3,
+          "buy2": -3
+        }
+      },
+      "name": "buy1",
+      "value": -3
+    },
+    {
+      "description": "a[0] = 3 · sell1 = 0 · sell2 = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "day": 0
+        },
+        "locals": {
+          "sell1": 0,
+          "sell2": 0
+        }
+      },
+      "name": "sell1",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · sell1 = 0 · sell2 = 0",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "sell1": 0,
+          "sell2": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · buy1 = -2 · sell1 = 0 · buy2 = -3 · sell2 = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "buy1": -2,
+          "sell1": 0,
+          "buy2": -3,
+          "sell2": 0
+        }
+      },
+      "name": "buy1",
+      "value": -2
+    },
+    {
+      "description": "a[1] = 2 · sell1 = 0 · buy1 = -2 · buy2 = -3 · sell2 = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sell1": 0,
+          "buy1": -2,
+          "buy2": -3,
+          "sell2": 0
+        }
+      },
+      "name": "sell1",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · buy2 = -2 · sell1 = 0 · buy1 = -2 · sell2 = 0",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "buy2": -2,
+          "sell1": 0,
+          "buy1": -2,
+          "sell2": 0
+        }
+      },
+      "name": "buy2",
+      "value": -2
+    },
+    {
+      "description": "a[1] = 2 · sell2 = 0 · buy2 = -2 · sell1 = 0 · buy1 = -2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sell2": 0,
+          "buy2": -2,
+          "sell1": 0,
+          "buy1": -2
+        }
+      },
+      "name": "sell2",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 6 · i = 2 · sell1 = 0 · sell2 = 0",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "sell1": 0,
+          "sell2": 0
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 6 · buy1 = -2 · sell1 = 0 · buy2 = -2 · sell2 = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "buy1": -2,
+          "sell1": 0,
+          "buy2": -2,
+          "sell2": 0
+        }
+      },
+      "name": "buy1",
+      "value": -2
+    },
+    {
+      "description": "a[2] = 6 · sell1 = 4 · buy1 = -2 · buy2 = -2 · sell2 = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sell1": 4,
+          "buy1": -2,
+          "buy2": -2,
+          "sell2": 0
+        }
+      },
+      "name": "sell1",
+      "value": 4
+    },
+    {
+      "description": "a[2] = 6 · buy2 = -2 · sell1 = 4 · buy1 = -2 · sell2 = 0",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "buy2": -2,
+          "sell1": 4,
+          "buy1": -2,
+          "sell2": 0
+        }
+      },
+      "name": "buy2",
+      "value": -2
+    },
+    {
+      "description": "a[2] = 6 · sell2 = 4 · buy2 = -2 · sell1 = 4 · buy1 = -2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sell2": 4,
+          "buy2": -2,
+          "sell1": 4,
+          "buy1": -2
+        }
+      },
+      "name": "sell2",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 5 · i = 3 · sell1 = 4 · sell2 = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "sell1": 4,
+          "sell2": 4
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 5 · buy1 = -2 · sell1 = 4 · buy2 = -2 · sell2 = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "buy1": -2,
+          "sell1": 4,
+          "buy2": -2,
+          "sell2": 4
+        }
+      },
+      "name": "buy1",
+      "value": -2
+    },
+    {
+      "description": "a[3] = 5 · sell1 = 4 · buy1 = -2 · buy2 = -2 · sell2 = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sell1": 4,
+          "buy1": -2,
+          "buy2": -2,
+          "sell2": 4
+        }
+      },
+      "name": "sell1",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 5 · buy2 = -1 · sell1 = 4 · buy1 = -2 · sell2 = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "buy2": -1,
+          "sell1": 4,
+          "buy1": -2,
+          "sell2": 4
+        }
+      },
+      "name": "buy2",
+      "value": -1
+    },
+    {
+      "description": "a[3] = 5 · sell2 = 4 · buy2 = -1 · sell1 = 4 · buy1 = -2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sell2": 4,
+          "buy2": -1,
+          "sell1": 4,
+          "buy1": -2
+        }
+      },
+      "name": "sell2",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 0 · i = 4 · sell1 = 4 · sell2 = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "sell1": 4,
+          "sell2": 4
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 0 · buy1 = 0 · sell1 = 4 · buy2 = -1 · sell2 = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "buy1": 0,
+          "sell1": 4,
+          "buy2": -1,
+          "sell2": 4
+        }
+      },
+      "name": "buy1",
+      "value": 0
+    },
+    {
+      "description": "a[4] = 0 · sell1 = 4 · buy1 = 0 · buy2 = -1 · sell2 = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sell1": 4,
+          "buy1": 0,
+          "buy2": -1,
+          "sell2": 4
+        }
+      },
+      "name": "sell1",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 0 · buy2 = 4 · sell1 = 4 · buy1 = 0 · sell2 = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "buy2": 4,
+          "sell1": 4,
+          "buy1": 0,
+          "sell2": 4
+        }
+      },
+      "name": "buy2",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 0 · sell2 = 4 · buy2 = 4 · sell1 = 4 · buy1 = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sell2": 4,
+          "buy2": 4,
+          "sell1": 4,
+          "buy1": 0
+        }
+      },
+      "name": "sell2",
+      "value": 4
+    },
+    {
+      "description": "a[5] = 3 · i = 5 · sell1 = 4 · sell2 = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5,
+          "sell1": 4,
+          "sell2": 4
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 3 · buy1 = 0 · sell1 = 4 · buy2 = 4 · sell2 = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "buy1": 0,
+          "sell1": 4,
+          "buy2": 4,
+          "sell2": 4
+        }
+      },
+      "name": "buy1",
+      "value": 0
+    },
+    {
+      "description": "a[5] = 3 · sell1 = 4 · buy1 = 0 · buy2 = 4 · sell2 = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "sell1": 4,
+          "buy1": 0,
+          "buy2": 4,
+          "sell2": 4
+        }
+      },
+      "name": "sell1",
+      "value": 4
+    },
+    {
+      "description": "a[5] = 3 · buy2 = 4 · sell1 = 4 · buy1 = 0 · sell2 = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "buy2": 4,
+          "sell1": 4,
+          "buy1": 0,
+          "sell2": 4
+        }
+      },
+      "name": "buy2",
+      "value": 4
+    },
+    {
+      "description": "a[5] = 3 · sell2 = 7 · buy2 = 4 · sell1 = 4 · buy1 = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "sell2": 7,
+          "buy2": 4,
+          "sell1": 4,
+          "buy1": 0
+        }
+      },
+      "name": "sell2",
+      "value": 7
+    },
+    {
+      "description": "stockProfit returns 7.",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          2,
+          6,
+          5,
+          0,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 7
+    }
+  ]
+}

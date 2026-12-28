@@ -1,0 +1,685 @@
+{
+  "version": "1",
+  "topic": "kmp-search",
+  "title": "Knuth–Morris–Pratt pattern search",
+  "summary": "Find the first copy of the pattern 1, 2, 1 in a sequence of digits without rewinding the text.",
+  "keywords": [
+    "kmp",
+    "knuth morris pratt",
+    "pattern matching"
+  ],
+  "category": "string-algorithms",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Find the first copy of the pattern 1, 2, 1 in a sequence of digits without rewinding the text. Start with [1, 2, 2, 1, 2, 1, 2]."
+    },
+    {
+      "title": "How it works",
+      "text": "The prefix table stores the longest proper prefix that is also a suffix at each pattern position. If a match breaks, reuse the longest valid border and retry the same text symbol. A match advances both positions."
+    },
+    {
+      "title": "Time and space",
+      "text": "Building the prefix table costs O(m) for pattern length m. Scanning takes O(n) time and the table needs O(m) space. A fallback shortens the match while preserving the text position."
+    },
+    {
+      "title": "Check the result",
+      "text": "kmp returns 3. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function kmp(a) {",
+    "  const pattern = [1, 2, 1], prefix = [0, 0, 1];",
+    "  let j = 0, found = -1;",
+    "  for (let i = 0; i < a.length; i++) {",
+    "    while (j && a[i] !== pattern[j]) {",
+    "      j = prefix[j - 1];",
+    "    }",
+    "    if (a[i] === pattern[j]) j++;",
+    "    if (j === pattern.length) {",
+    "      found = i + 1 - j;",
+    "      break;",
+    "    }",
+    "  }",
+    "  return found;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Find the first copy of the pattern 1, 2, 1 in a sequence of digits without rewinding the text.",
+    "The fixed pattern has one nonempty border. Its first and last 1 match.",
+    "Track the matched length and mark the answer as missing.",
+    "Read one digit at a time.",
+    "The current digit broke a partial match.",
+    "Keep the longest reusable prefix of the matched portion.",
+    "The digit can now be checked against the shorter match.",
+    "Extend the match when this digit is the expected one.",
+    "All pattern digits have matched consecutively.",
+    "Subtract the matched length from the position after the match.",
+    "Stop at the first occurrence.",
+    "A partial match continues on the next iteration.",
+    "The scan has ended.",
+    "Return the starting index or −1 when absent.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      2
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "pattern",
+    "array": [
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      2
+    ],
+    "questions": [
+      {
+        "index": 2,
+        "prompt": "Which cell first breaks a partial match of 1, 2?",
+        "explanation": "The third digit is 2 where the pattern needs 1."
+      },
+      {
+        "index": 3,
+        "prompt": "Where does the first complete match begin?",
+        "explanation": "The symbols at indices 3 through 5 match."
+      },
+      {
+        "index": 5,
+        "prompt": "At which cell is the first full match confirmed?",
+        "explanation": "The last 1 of the match is at index 5."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function kmp. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "kmp",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [1, 2, 2, 1, 2, 1, 2]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[1, 2, 2, 1, 2, 1, 2]"
+    },
+    {
+      "description": "pattern = [1, 2, 1] · prefix = [0, 0, 1]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "pattern": [
+            1,
+            2,
+            1
+          ],
+          "prefix": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "name": "pattern",
+      "value": "[1, 2, 1]"
+    },
+    {
+      "description": "j = 0 · found = -1",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {
+          "j": 0,
+          "found": -1
+        }
+      },
+      "name": "j",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · j = 0 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "j": 0,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · j = 1 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "j": 1,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · j = 1 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "j": 1,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · j = 2 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "j": 2,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · i = 2 · j = 2 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "j": 2,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · i = 2 · j = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "j": 2
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · j = 0 · prefix = [0, 0, 1]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "j": 0,
+          "prefix": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 2 · j = 0 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "j": 0,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "pattern",
+      "value": "[1, 2, 1]"
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · j = 0 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "j": 0,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · j = 1 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "j": 1,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "a[4] = 2 · i = 4 · j = 1 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "j": 1,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 2 · j = 2 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "j": 2,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 2
+    },
+    {
+      "description": "a[5] = 1 · i = 5 · j = 2 · pattern = [1, 2, 1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5,
+          "j": 2,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 1 · j = 3 · pattern = [1, 2, 1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "j": 3,
+          "pattern": [
+            1,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "j",
+      "value": 3
+    },
+    {
+      "description": "a[5] = 1 · j = 3 · i = 5",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "j": 3,
+          "i": 5
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[3] = 1 · a[5] = 1 · found = 3 · j = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {
+          "start": 3,
+          "i": 5
+        },
+        "locals": {
+          "found": 3,
+          "j": 3
+        }
+      },
+      "name": "found",
+      "value": 3
+    },
+    {
+      "description": "kmp returns 3.",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 3
+    }
+  ]
+}

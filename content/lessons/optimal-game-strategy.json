@@ -1,0 +1,992 @@
+{
+  "version": "1",
+  "topic": "optimal-game-strategy",
+  "title": "Optimal play in the coin row game",
+  "summary": "Two players take turns choosing an end coin. Compute the first player’s score advantage under perfect play.",
+  "keywords": [
+    "minimax",
+    "predict the winner",
+    "coin game",
+    "optimal game strategy"
+  ],
+  "category": "dynamic-programming",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Two players take turns choosing an end coin. Compute the first player’s score advantage under perfect play. Start with [8, 9, 3, 7]."
+    },
+    {
+      "title": "How it works",
+      "text": "Store the advantage of the player about to move. Taking the left coin gives its value minus the opponent’s advantage on the remaining interval. Compare that with taking the right coin. A negative answer means the second player wins."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each interval needs two previous values. Updating left to right preserves the needed entries in one row. This takes O(n²) time and O(n) extra space."
+    },
+    {
+      "title": "Check the result",
+      "text": "optimalGame returns 5. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function optimalGame(a) {",
+    "  const dp = a.slice();",
+    "  for (let size = 2; size <= a.length; size++) {",
+    "    for (let l = 0; l + size <= a.length; l++) {",
+    "      const r = l + size - 1;",
+    "      const left = a[l] - dp[l + 1];",
+    "      const right = a[r] - dp[l];",
+    "      dp[l] = Math.max(left, right);",
+    "    }",
+    "  }",
+    "  return dp[0];",
+    "}"
+  ],
+  "lineExplanations": [
+    "Two players take turns choosing an end coin. Compute the first player’s score advantage under perfect play.",
+    "With one coin, the player to move gets its whole value.",
+    "Solve increasingly long sections of the row.",
+    "Sweep from left to right to preserve the old answers.",
+    "Locate the other available coin.",
+    "Take the left coin and subtract the opponent’s best advantage.",
+    "Evaluate taking the right coin in the same way.",
+    "Keep the better move in the entry for this start.",
+    "This interval length is solved.",
+    "Only the full interval remains relevant.",
+    "A positive final margin favors the first player.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      8,
+      9,
+      3,
+      7
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "coins",
+    "array": [
+      8,
+      9,
+      3,
+      7
+    ],
+    "questions": [
+      {
+        "index": 0,
+        "prompt": "Which end coin looks larger on the first move?",
+        "explanation": "8 exceeds 7."
+      },
+      {
+        "index": 3,
+        "prompt": "Which end should the first player actually take to guarantee a win?",
+        "explanation": "Taking 7 guarantees access to the 9 on the next turn."
+      },
+      {
+        "index": 1,
+        "prompt": "Which valuable coin can then be secured on the second turn?",
+        "explanation": "Either opposing move exposes the 9."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function optimalGame. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "optimalGame",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [8, 9, 3, 7]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[8, 9, 3, 7]"
+    },
+    {
+      "description": "dp = [8, 9, 3, 7]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {
+          "dp": [
+            8,
+            9,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "dp",
+      "value": "[8, 9, 3, 7]"
+    },
+    {
+      "description": "size = 2 · dp = [8, 9, 3, 7]",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 2,
+          "dp": [
+            8,
+            9,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "size",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 8 · l = 0 · size = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "size": 2
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 8 · a[1] = 9 · l = 0 · r = 1",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 1
+        },
+        "locals": {
+          "l": 0,
+          "r": 1
+        }
+      },
+      "name": "r",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 8 · left = -1 · dp = [8, 9, 3, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "left": -1,
+          "dp": [
+            8,
+            9,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": -1
+    },
+    {
+      "description": "a[1] = 9 · right = 1 · left = -1",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 1
+        },
+        "locals": {
+          "right": 1,
+          "left": -1
+        }
+      },
+      "name": "right",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 8 · a[1] = 9 · dp = [1, 9, 3, 7] · left = -1 · right = 1",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 1
+        },
+        "locals": {
+          "dp": [
+            1,
+            9,
+            3,
+            7
+          ],
+          "left": -1,
+          "right": 1
+        }
+      },
+      "name": "dp",
+      "value": "[1, 9, 3, 7]"
+    },
+    {
+      "description": "a[1] = 9 · l = 1 · size = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "l": 1,
+          "size": 2
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 9 · a[2] = 3 · l = 1 · r = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 2
+        },
+        "locals": {
+          "l": 1,
+          "r": 2
+        }
+      },
+      "name": "r",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 9 · left = 6 · dp = [1, 9, 3, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "left": 6,
+          "dp": [
+            1,
+            9,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": 6
+    },
+    {
+      "description": "a[2] = 3 · right = -6 · left = 6",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 2
+        },
+        "locals": {
+          "right": -6,
+          "left": 6
+        }
+      },
+      "name": "right",
+      "value": -6
+    },
+    {
+      "description": "a[1] = 9 · a[2] = 3 · dp = [1, 6, 3, 7] · left = 6 · right = -6",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 2
+        },
+        "locals": {
+          "dp": [
+            1,
+            6,
+            3,
+            7
+          ],
+          "left": 6,
+          "right": -6
+        }
+      },
+      "name": "dp",
+      "value": "[1, 6, 3, 7]"
+    },
+    {
+      "description": "a[2] = 3 · l = 2 · size = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "l": 2,
+          "size": 2
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · a[3] = 7 · l = 2 · r = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 3
+        },
+        "locals": {
+          "l": 2,
+          "r": 3
+        }
+      },
+      "name": "r",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 3 · left = -4 · dp = [1, 6, 3, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "left": -4,
+          "dp": [
+            1,
+            6,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": -4
+    },
+    {
+      "description": "a[3] = 7 · right = 4 · left = -4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 3
+        },
+        "locals": {
+          "right": 4,
+          "left": -4
+        }
+      },
+      "name": "right",
+      "value": 4
+    },
+    {
+      "description": "a[2] = 3 · a[3] = 7 · dp = [1, 6, 4, 7] · left = -4 · right = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 3
+        },
+        "locals": {
+          "dp": [
+            1,
+            6,
+            4,
+            7
+          ],
+          "left": -4,
+          "right": 4
+        }
+      },
+      "name": "dp",
+      "value": "[1, 6, 4, 7]"
+    },
+    {
+      "description": "size = 3 · dp = [1, 6, 4, 7]",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 3,
+          "dp": [
+            1,
+            6,
+            4,
+            7
+          ]
+        }
+      },
+      "name": "size",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 8 · l = 0 · size = 3",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "size": 3
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 8 · a[2] = 3 · l = 0 · r = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 2
+        },
+        "locals": {
+          "l": 0,
+          "r": 2
+        }
+      },
+      "name": "r",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 8 · left = 2 · dp = [1, 6, 4, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "left": 2,
+          "dp": [
+            1,
+            6,
+            4,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · right = 2 · left = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 2
+        },
+        "locals": {
+          "right": 2,
+          "left": 2
+        }
+      },
+      "name": "right",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 8 · a[2] = 3 · dp = [2, 6, 4, 7] · left = 2 · right = 2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 2
+        },
+        "locals": {
+          "dp": [
+            2,
+            6,
+            4,
+            7
+          ],
+          "left": 2,
+          "right": 2
+        }
+      },
+      "name": "dp",
+      "value": "[2, 6, 4, 7]"
+    },
+    {
+      "description": "a[1] = 9 · l = 1 · size = 3",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "l": 1,
+          "size": 3
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 9 · a[3] = 7 · l = 1 · r = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 3
+        },
+        "locals": {
+          "l": 1,
+          "r": 3
+        }
+      },
+      "name": "r",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 9 · left = 5 · dp = [2, 6, 4, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "left": 5,
+          "dp": [
+            2,
+            6,
+            4,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": 5
+    },
+    {
+      "description": "a[3] = 7 · right = 1 · left = 5",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 3
+        },
+        "locals": {
+          "right": 1,
+          "left": 5
+        }
+      },
+      "name": "right",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 9 · a[3] = 7 · dp = [2, 5, 4, 7] · left = 5 · right = 1",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 3
+        },
+        "locals": {
+          "dp": [
+            2,
+            5,
+            4,
+            7
+          ],
+          "left": 5,
+          "right": 1
+        }
+      },
+      "name": "dp",
+      "value": "[2, 5, 4, 7]"
+    },
+    {
+      "description": "size = 4 · dp = [2, 5, 4, 7]",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {
+          "size": 4,
+          "dp": [
+            2,
+            5,
+            4,
+            7
+          ]
+        }
+      },
+      "name": "size",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 8 · l = 0 · size = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "size": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 8 · a[3] = 7 · l = 0 · r = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 3
+        },
+        "locals": {
+          "l": 0,
+          "r": 3
+        }
+      },
+      "name": "r",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 8 · left = 3 · dp = [2, 5, 4, 7]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "left": 3,
+          "dp": [
+            2,
+            5,
+            4,
+            7
+          ]
+        }
+      },
+      "name": "left",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 7 · right = 5 · left = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "r": 3
+        },
+        "locals": {
+          "right": 5,
+          "left": 3
+        }
+      },
+      "name": "right",
+      "value": 5
+    },
+    {
+      "description": "a[0] = 8 · a[3] = 7 · dp = [5, 5, 4, 7] · left = 3 · right = 5",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 3
+        },
+        "locals": {
+          "dp": [
+            5,
+            5,
+            4,
+            7
+          ],
+          "left": 3,
+          "right": 5
+        }
+      },
+      "name": "dp",
+      "value": "[5, 5, 4, 7]"
+    },
+    {
+      "description": "optimalGame returns 5.",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          9,
+          3,
+          7
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 5
+    }
+  ]
+}

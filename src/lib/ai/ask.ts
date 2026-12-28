@@ -3,6 +3,7 @@ import type { Lesson } from "@/lib/lesson/schema";
 import { deriveSceneState, type CallNode } from "@/lib/player/derive";
 import { deriveArrayState } from "@/lib/player/deriveArray";
 import { deriveQueueState } from "@/lib/player/deriveQueue";
+import { playbackIndex, type PlayerStep } from "@/lib/player/walkthrough";
 import { formatArgs, formatValue } from "@/lib/player/format";
 import type { ChatMessage, LessonLlm } from "./llm";
 import type { AskPick, AskResult } from "./types";
@@ -40,14 +41,18 @@ function callName(call: CallNode, generic: boolean): string {
   return `${call.name}(${formatArgs(call.args)})`;
 }
 
-export function buildAskContext(lesson: Lesson, stepIndex: number, pick: AskPick): AskContext {
-  if (stepIndex < 0 || stepIndex >= lesson.trace.length) {
+export function buildAskContext(
+  lesson: Lesson, stepIndex: number, pick: AskPick, timeline?: PlayerStep[],
+): AskContext {
+  const event = (timeline ?? lesson.trace)[stepIndex];
+  const sceneIndex = timeline?.[stepIndex]?.traceIndex ?? stepIndex;
+  if (!event || sceneIndex < 0) {
     return { ok: false, error: "Step is out of range." };
   }
-  const event = lesson.trace[stepIndex];
+
 
   if (pick.kind === "call") {
-    const state = deriveSceneState(lesson, stepIndex);
+    const state = deriveSceneState(lesson, sceneIndex);
     const call = state.calls.find((item) => item.id === pick.id);
     if (!call) return { ok: false, error: "That block is not visible at this step." };
 
@@ -61,10 +66,11 @@ export function buildAskContext(lesson: Lesson, stepIndex: number, pick: AskPick
     const status = generic ? call.status : call.isBase ? `base case (${call.status})` : call.status;
     const returned = call.returnValue !== undefined ? formatValue(call.returnValue) : null;
 
+    const startStep = (timeline ? playbackIndex(timeline, call.callStep) : call.callStep) + 1;
     const details = [
       `Selected block: ${label}`,
       `Parent: ${parentLabel ?? "none (top-level)"}`,
-      `Started at step ${call.callStep + 1}`,
+      `Started at step ${startStep}`,
       `Status at step ${stepIndex + 1}: ${status}`,
       returned !== null
         ? `Value: ${returned}`
@@ -76,8 +82,8 @@ export function buildAskContext(lesson: Lesson, stepIndex: number, pick: AskPick
 
     const valuePart = returned !== null ? ` and carries the value ${returned}` : "";
     const traceAnswer = parentLabel
-      ? `${label} is on screen because it was started at step ${call.callStep + 1} by ${parentLabel}. It is currently ${status}${valuePart}. At this moment: ${event.description}`
-      : `${label} is on screen because it is the top-level step that started at step ${call.callStep + 1}. It is currently ${status}${valuePart}. At this moment: ${event.description}`;
+      ? `${label} is on screen because it was started at step ${startStep} by ${parentLabel}. It is currently ${status}${valuePart}. At this moment: ${event.description}`
+      : `${label} is on screen because it is the top-level step that started at step ${startStep}. It is currently ${status}${valuePart}. At this moment: ${event.description}`;
 
     return { ok: true, label, traceAnswer, details };
   }
@@ -89,12 +95,12 @@ export function buildAskContext(lesson: Lesson, stepIndex: number, pick: AskPick
       return { ok: false, error: "That cell is not in the array." };
     }
 
-    const array = deriveArrayState(lesson, stepIndex);
+    const array = deriveArrayState(lesson, sceneIndex, !!timeline && !!lesson.lineExplanations);
     const state = array?.states[pick.index] ?? "normal";
     const pointers = (array?.pointers ?? [])
       .filter((pointer) => pointer.index === pick.index)
       .map((pointer) => pointer.label);
-    const value = values[pick.index];
+    const value = array?.values[pick.index] ?? values[pick.index];
     const label = `Cell ${pick.index} (value ${formatValue(value)})`;
     const stateText =
       state === "active"
@@ -122,14 +128,14 @@ export function buildAskContext(lesson: Lesson, stepIndex: number, pick: AskPick
     return { ok: true, label, traceAnswer, details };
   }
 
-  const queue = deriveQueueState(lesson, stepIndex);
+  const queue = deriveQueueState(lesson, sceneIndex);
   if (!queue) return { ok: false, error: "This lesson has no queue." };
   const item = queue.items.find((entry) => entry.label === pick.label);
   if (!item) return { ok: false, error: "That person is not in the queue at this step." };
 
   const position = queue.items.indexOf(item);
   const isLeaving = queue.leavingId === item.id;
-  const isEntering = queue.enteringId === item.id;
+  const isEntering = event.type !== "code" && queue.enteringId === item.id;
   const place = isLeaving
     ? "at the front and leaving on this step"
     : isEntering
@@ -160,8 +166,9 @@ function buildAskMessages(
   stepIndex: number,
   question: string,
   context: { label: string; details: string },
+  timeline?: PlayerStep[],
 ): ChatMessage[] {
-  const trace = lesson.trace
+  const trace = (timeline ?? lesson.trace)
     .map((event, index) => `${index + 1}. [${event.type}] ${event.description}`)
     .join("\n")
     .slice(0, 8000);
@@ -173,7 +180,7 @@ function buildAskMessages(
   ].join(" ");
   const user = [
     `Lesson: ${lesson.title} (topic: ${lesson.topic})`,
-    `Learner is at step ${stepIndex + 1} of ${lesson.trace.length}.`,
+    `Learner is at step ${stepIndex + 1} of ${(timeline ?? lesson.trace).length}.`,
     `Selected item: ${context.label}`,
     "",
     "Details:",
@@ -198,8 +205,9 @@ export async function answerAboutMoment(
   pick: AskPick,
   question: string,
   llm: LessonLlm | null,
+  timeline?: PlayerStep[],
 ): Promise<{ ok: true; result: AskResult } | { ok: false; error: string }> {
-  const context = buildAskContext(lesson, stepIndex, pick);
+  const context = buildAskContext(lesson, stepIndex, pick, timeline);
   if (!context.ok) return { ok: false, error: context.error };
 
   const fallback: AskResult = {
@@ -210,7 +218,7 @@ export async function answerAboutMoment(
   if (!llm) return { ok: true, result: fallback };
 
   try {
-    const raw = await llm(buildAskMessages(lesson, stepIndex, question, context));
+    const raw = await llm(buildAskMessages(lesson, stepIndex, question, context, timeline));
     const parsed = AnswerSchema.safeParse(raw);
     if (parsed.success) {
       return {

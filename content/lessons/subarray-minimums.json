@@ -1,0 +1,814 @@
+{
+  "version": "1",
+  "topic": "subarray-minimums",
+  "title": "Sum of subarray minimums",
+  "summary": "Add up the smallest value in every contiguous slice without listing all the slices.",
+  "keywords": [
+    "sum of subarray minimums",
+    "subarray minimums",
+    "monotone stack"
+  ],
+  "category": "stacks-and-queues",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Add up the smallest value in every contiguous slice without listing all the slices. Start with [3, 1, 2, 4]."
+    },
+    {
+      "title": "How it works",
+      "text": "Group slices by their right endpoint. Keep pairs of minimum value and count in parallel stacks. A new smaller number replaces the minimum of several groups at once. Update the running sum by subtracting their old contributions first."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each group is pushed and popped at most once, so time and space are O(n). Merging equal values prevents double counting."
+    },
+    {
+      "title": "Check the result",
+      "text": "sumOfMinimums returns 17. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function sumOfMinimums(a) {",
+    "  const values = [], counts = [];",
+    "  let ending = 0, total = 0;",
+    "  for (let i = 0; i < a.length; i++) {",
+    "    let count = 1;",
+    "    while (values.length && values[values.length - 1] >= a[i]) {",
+    "      const size = counts.pop();",
+    "      ending -= values.pop() * size;",
+    "      count += size;",
+    "    }",
+    "    values.push(a[i]); counts.push(count);",
+    "    ending += a[i] * count;",
+    "    total += ending;",
+    "  }",
+    "  return total;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Add up the smallest value in every contiguous slice without listing all the slices.",
+    "Each value shares a position with the number of slices it represents.",
+    "Separate the sum ending here from the sum across all endpoints.",
+    "Extend the slices by one value.",
+    "The single new number forms a slice on its own.",
+    "Merge groups whose minimum is replaced by this value.",
+    "Take the number of slices in the last group.",
+    "Remove that group’s old contribution.",
+    "The new value takes over those slices.",
+    "Remaining groups have smaller minima.",
+    "Store the new group and its size at matching positions.",
+    "Include one copy of this minimum for each slice in the group.",
+    "Add all slices ending at this index exactly once.",
+    "Every endpoint has contributed.",
+    "Return the sum of all slice minima.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      3,
+      1,
+      2,
+      4
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "minimums",
+    "array": [
+      3,
+      1,
+      2,
+      4
+    ],
+    "questions": [
+      {
+        "index": 0,
+        "prompt": "Which value is the minimum of the first one-cell slice?",
+        "explanation": "The first slice contains just 3."
+      },
+      {
+        "index": 1,
+        "prompt": "Which cell replaces the previous minimum on the second turn?",
+        "explanation": "1 is smaller than 3."
+      },
+      {
+        "index": 2,
+        "prompt": "For the slice [2, 4], which cell contributes its minimum?",
+        "explanation": "The slice contributes 2."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function sumOfMinimums. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "sumOfMinimums",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [3, 1, 2, 4]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[3, 1, 2, 4]"
+    },
+    {
+      "description": "values = [] · counts = []",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {},
+        "locals": {
+          "values": [],
+          "counts": []
+        }
+      },
+      "name": "values",
+      "value": "[]"
+    },
+    {
+      "description": "ending = 0 · total = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {},
+        "locals": {
+          "ending": 0,
+          "total": 0
+        }
+      },
+      "name": "ending",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · i = 0 · ending = 0 · total = 0 · values = []",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "ending": 0,
+          "total": 0,
+          "values": []
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 3 · count = 1 · values = [] · total = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "count": 1,
+          "values": [],
+          "total": 0
+        }
+      },
+      "name": "count",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 3 · values = [3] · counts = [1]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "values": [
+            3
+          ],
+          "counts": [
+            1
+          ]
+        }
+      },
+      "name": "values",
+      "value": "[3]"
+    },
+    {
+      "description": "a[0] = 3 · ending = 3 · count = 1 · values = [3]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "ending": 3,
+          "count": 1,
+          "values": [
+            3
+          ]
+        }
+      },
+      "name": "ending",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 3 · total = 3 · ending = 3 · values = [3]",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "total": 3,
+          "ending": 3,
+          "values": [
+            3
+          ]
+        }
+      },
+      "name": "total",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · ending = 3 · total = 3 · values = [3]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "ending": 3,
+          "total": 3,
+          "values": [
+            3
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · count = 1 · values = [3] · total = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "count": 1,
+          "values": [
+            3
+          ],
+          "total": 3
+        }
+      },
+      "name": "count",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · count = 1 · values = [3] · ending = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "count": 1,
+          "values": [
+            3
+          ],
+          "ending": 3
+        }
+      },
+      "name": "ending",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 1 · size = 1 · counts = [] · ending = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "size": 1,
+          "counts": [],
+          "ending": 3
+        }
+      },
+      "name": "size",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · ending = 0 · size = 1 · values = []",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "ending": 0,
+          "size": 1,
+          "values": []
+        }
+      },
+      "name": "ending",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 1 · count = 2 · size = 1 · values = []",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "count": 2,
+          "size": 1,
+          "values": []
+        }
+      },
+      "name": "count",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 1 · values = [1] · counts = [2]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "values": [
+            1
+          ],
+          "counts": [
+            2
+          ]
+        }
+      },
+      "name": "values",
+      "value": "[1]"
+    },
+    {
+      "description": "a[1] = 1 · ending = 2 · count = 2 · values = [1]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "ending": 2,
+          "count": 2,
+          "values": [
+            1
+          ]
+        }
+      },
+      "name": "ending",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 1 · total = 5 · ending = 2 · values = [1]",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "total": 5,
+          "ending": 2,
+          "values": [
+            1
+          ]
+        }
+      },
+      "name": "total",
+      "value": 5
+    },
+    {
+      "description": "a[2] = 2 · i = 2 · ending = 2 · total = 5 · values = [1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "ending": 2,
+          "total": 5,
+          "values": [
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · count = 1 · values = [1] · total = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "count": 1,
+          "values": [
+            1
+          ],
+          "total": 5
+        }
+      },
+      "name": "count",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 2 · values = [1, 2] · counts = [2, 1]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "values": [
+            1,
+            2
+          ],
+          "counts": [
+            2,
+            1
+          ]
+        }
+      },
+      "name": "values",
+      "value": "[1, 2]"
+    },
+    {
+      "description": "a[2] = 2 · ending = 4 · count = 1 · values = [1, 2]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "ending": 4,
+          "count": 1,
+          "values": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "ending",
+      "value": 4
+    },
+    {
+      "description": "a[2] = 2 · total = 9 · ending = 4 · values = [1, 2]",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "total": 9,
+          "ending": 4,
+          "values": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "total",
+      "value": 9
+    },
+    {
+      "description": "a[3] = 4 · i = 3 · ending = 4 · total = 9 · values = [1, 2]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "ending": 4,
+          "total": 9,
+          "values": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 4 · count = 1 · values = [1, 2] · total = 9",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "count": 1,
+          "values": [
+            1,
+            2
+          ],
+          "total": 9
+        }
+      },
+      "name": "count",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 4 · values = [1, 2, 4] · counts = [2, 1, 1]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "values": [
+            1,
+            2,
+            4
+          ],
+          "counts": [
+            2,
+            1,
+            1
+          ]
+        }
+      },
+      "name": "values",
+      "value": "[1, 2, 4]"
+    },
+    {
+      "description": "a[3] = 4 · ending = 8 · count = 1 · values = [1, 2, 4]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "ending": 8,
+          "count": 1,
+          "values": [
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      "name": "ending",
+      "value": 8
+    },
+    {
+      "description": "a[3] = 4 · total = 17 · ending = 8 · values = [1, 2, 4]",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "total": 17,
+          "ending": 8,
+          "values": [
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      "name": "total",
+      "value": 17
+    },
+    {
+      "description": "sumOfMinimums returns 17.",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 17
+    }
+  ]
+}

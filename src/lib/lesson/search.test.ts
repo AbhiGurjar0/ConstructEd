@@ -5,12 +5,13 @@ import { findLessonForQuery } from "./search";
 const lessons = listLessonSummaries();
 
 describe("lesson catalog", () => {
-  it("lists the three verified lessons", () => {
-    expect(lessons.map((lesson) => lesson.topic).sort()).toEqual([
+  it("lists the original lessons and the advanced pack", () => {
+    expect(lessons.filter(l => l.difficulty === "advanced").length).toBeGreaterThanOrEqual(20);
+    expect(lessons.map((lesson) => lesson.topic)).toEqual(expect.arrayContaining([
       "binary-search",
       "factorial",
       "queue-ticket-counter",
-    ]);
+    ]));
     for (const lesson of lessons) {
       expect(lesson.title.length).toBeGreaterThan(0);
       expect(lesson.chapterCount).toBeGreaterThan(0);
@@ -23,8 +24,13 @@ describe("lesson catalog", () => {
     const groups = groupLessonsByCategory(lessons);
     expect(groups.map((group) => group.category).sort()).toEqual([
       "data-structures",
+      "dynamic-programming",
+      "range-queries",
       "recursion",
       "searching",
+      "sorting-and-selection",
+      "stacks-and-queues",
+      "string-algorithms",
     ]);
     for (const group of groups) {
       expect(group.lessons.every((lesson) => lesson.category === group.category)).toBe(true);
@@ -43,6 +49,10 @@ describe("findLessonForQuery", () => {
     ["Queue at a ticket counter", "queue-ticket-counter"],
     ["Explain FIFO", "queue-ticket-counter"],
     ["binary-search", "binary-search"],
+    ["How does merge sort work?", "count-inversions"],
+    ["KMP", "kmp-search"],
+    ["LIS", "longest-increasing-subsequence"],
+    ["Explain heap sort", "heap-sort"],
     ["queue-ticket-counter", "queue-ticket-counter"],
   ])("matches %j to %s", (query, topic) => {
     const result = findLessonForQuery(query, lessons);
@@ -52,7 +62,6 @@ describe("findLessonForQuery", () => {
 
   it("returns no match and three suggestions for unsupported concepts", () => {
     for (const query of [
-      "How does merge sort work?",
       "How does breadth-first search work?",
       "How do I bake sourdough bread?",
       "What is a linked list?",

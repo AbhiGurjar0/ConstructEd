@@ -1,4 +1,4 @@
-import type { ComponentId, Difficulty, ReviewStatus } from "./schema";
+import type { ArrayView, ComponentId, Difficulty, ReviewStatus } from "./schema";
 
 /** Pure summary type + helpers safe for both server and client code. */
 export type LessonSummary = {
@@ -12,6 +12,8 @@ export type LessonSummary = {
   keywords: string[];
   chapterCount: number;
   stepCount: number;
+  view?: ArrayView;
+  example?: number[];
 };
 
 export type CategoryGroup = { category: string; lessons: LessonSummary[] };

@@ -1,0 +1,848 @@
+{
+  "version": "1",
+  "topic": "z-algorithm",
+  "title": "Z algorithm for prefix matches",
+  "summary": "For every starting position, measure how many digits match the beginning of the sequence.",
+  "keywords": [
+    "z algorithm",
+    "z function",
+    "z array"
+  ],
+  "category": "string-algorithms",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "For every starting position, measure how many digits match the beginning of the sequence. Start with [1, 2, 1, 2, 1, 3]."
+    },
+    {
+      "title": "How it works",
+      "text": "Remember the rightmost interval matching the prefix. Inside that interval, copy a known prefix length but cap it at the right edge. Only direct comparisons can extend the interval beyond that edge."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each successful extension beyond the known box moves its boundary forward. Total time is O(n) and the result uses O(n) space. The first entry is set to zero by convention."
+    },
+    {
+      "title": "Check the result",
+      "text": "zArray returns [0, 0, 3, 0, 1, 0]. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function zArray(a) {",
+    "  const z = Array(a.length).fill(0);",
+    "  let l = 0, r = 0;",
+    "  for (let i = 1; i < a.length; i++) {",
+    "    if (i < r) z[i] = Math.min(r - i, z[i - l]);",
+    "    while (i + z[i] < a.length && a[z[i]] === a[i + z[i]]) {",
+    "      z[i]++;",
+    "    }",
+    "    if (i + z[i] > r) {",
+    "      l = i; r = i + z[i];",
+    "    }",
+    "  }",
+    "  return z;",
+    "}"
+  ],
+  "lineExplanations": [
+    "For every starting position, measure how many digits match the beginning of the sequence.",
+    "Allocate one match length per starting index.",
+    "Track a matched interval with an exclusive right boundary.",
+    "Try each position after the first as a new prefix start.",
+    "Reuse an earlier answer only as far as the known interval allows.",
+    "Compare the next prefix symbol with the next unverified symbol.",
+    "Count one more matching digit.",
+    "A mismatch or the end fixes this match length.",
+    "Remember the match if it reaches farther right.",
+    "Move both boundaries to the new match.",
+    "Shorter matches keep the previous boundary.",
+    "Every start has a recorded length.",
+    "Return the prefix match lengths.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      3
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "prefix",
+    "array": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      3
+    ],
+    "questions": [
+      {
+        "index": 2,
+        "prompt": "Which nonzero start gives the longest match to the prefix?",
+        "explanation": "From index 2 the digits 1, 2, 1 match the first three."
+      },
+      {
+        "index": 5,
+        "prompt": "Where does that three-digit match stop with a mismatch?",
+        "explanation": "The fourth comparison reaches 3 instead of 2."
+      },
+      {
+        "index": 4,
+        "prompt": "Where is there a match of exactly one digit?",
+        "explanation": "The 1 at index 4 matches before 3 breaks the pattern."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function zArray. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "zArray",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [1, 2, 1, 2, 1, 3]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[1, 2, 1, 2, 1, 3]"
+    },
+    {
+      "description": "z = [0, 0, 0, 0, 0, 0]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "z",
+      "value": "[0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "l = 0 · r = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 0,
+          "r": 0
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · z = [0, 0, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · z = [0, 0, 0, 0, 0, 0] · l = 0 · r = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "l": 0,
+          "r": 0
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · r = 0 · z = [0, 0, 0, 0, 0, 0]",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "r": 0,
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "r",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · a[0] = 1 · l = 1 · r = 1 · z = [0, 0, 0, 0, 0, 0]",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "l": 1,
+          "end": 0
+        },
+        "locals": {
+          "l": 1,
+          "r": 1,
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · i = 2 · z = [0, 0, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · z = [0, 0, 0, 0, 0, 0] · l = 1 · r = 1",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "l": 1,
+          "r": 1
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 1 · a[2] = 1 · i = 2 · z = [0, 0, 0, 0, 0, 0]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "first": 0,
+          "next": 2
+        },
+        "locals": {
+          "i": 2,
+          "z": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · z = [0, 0, 1, 0, 0, 0] · i = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "i": 2
+        }
+      },
+      "name": "z",
+      "value": "[0, 0, 1, 0, 0, 0]"
+    },
+    {
+      "description": "a[1] = 2 · a[3] = 2 · i = 2 · z = [0, 0, 1, 0, 0, 0]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "first": 1,
+          "next": 3
+        },
+        "locals": {
+          "i": 2,
+          "z": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · z = [0, 0, 2, 0, 0, 0] · i = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "i": 2
+        }
+      },
+      "name": "z",
+      "value": "[0, 0, 2, 0, 0, 0]"
+    },
+    {
+      "description": "a[2] = 1 · a[4] = 1 · i = 2 · z = [0, 0, 2, 0, 0, 0]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "first": 2,
+          "next": 4
+        },
+        "locals": {
+          "i": 2,
+          "z": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · z = [0, 0, 3, 0, 0, 0] · i = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          "i": 2
+        }
+      },
+      "name": "z",
+      "value": "[0, 0, 3, 0, 0, 0]"
+    },
+    {
+      "description": "a[2] = 1 · r = 1 · z = [0, 0, 3, 0, 0, 0]",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "r": 1,
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "r",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · a[4] = 1 · l = 2 · r = 5 · z = [0, 0, 3, 0, 0, 0]",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "l": 2,
+          "end": 4
+        },
+        "locals": {
+          "l": 2,
+          "r": 5,
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 2 · i = 3 · z = [0, 0, 3, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 2 · z = [0, 0, 3, 0, 0, 0] · l = 2 · r = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          "l": 2,
+          "r": 5
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[4] = 1 · i = 4 · z = [0, 0, 3, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 1 · z = [0, 0, 3, 0, 1, 0] · l = 2 · r = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            1,
+            0
+          ],
+          "l": 2,
+          "r": 5
+        }
+      },
+      "name": "z",
+      "value": "[0, 0, 3, 0, 1, 0]"
+    },
+    {
+      "description": "a[5] = 3 · i = 5 · z = [0, 0, 3, 0, 1, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5,
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 3 · z = [0, 0, 3, 0, 1, 0] · l = 2 · r = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "z": [
+            0,
+            0,
+            3,
+            0,
+            1,
+            0
+          ],
+          "l": 2,
+          "r": 5
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "zArray returns [0, 0, 3, 0, 1, 0].",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": "[0, 0, 3, 0, 1, 0]"
+    }
+  ]
+}

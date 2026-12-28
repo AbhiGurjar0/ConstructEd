@@ -1,5 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
+import { usePlayerStore } from "@/store/player";
+import { diagramAt } from "@/lib/player/diagrams";
+import WorkingValues from "./WorkingValues";
 import dynamic from "next/dynamic";
 import type { Lesson } from "@/lib/lesson/schema";
 import type { ScenePick } from "@/lib/practice/types";
@@ -26,14 +30,24 @@ type Props = {
 };
 
 export default function SimulateSceneView({ lesson, stepOverride, focus, onPick }: Props) {
+  const current = usePlayerStore(s => s.topic === lesson.topic ? s.timeline[s.stepIndex]?.traceIndex : undefined);
+  const index = Math.max(stepOverride ?? current ?? 0, 0);
+  const diagram = useMemo(() => diagramAt(lesson, index), [lesson, index]);
+  const dense = lesson.trace.filter(event => event.type === "call").length > 4;
   return (
-    <div className="sim-canvas">
-      <SimulateScene
-        lesson={lesson}
-        stepOverride={stepOverride}
-        focus={focus}
-        onPick={onPick}
-      />
-    </div>
+    <>
+      {lesson.input?.type === "numberArray" && (stepOverride === undefined || !onPick) && (
+        <WorkingValues lesson={lesson} index={index} title={diagram?.title} />
+      )}
+      <div className={dense ? "sim-canvas dense" : "sim-canvas"}>
+        <SimulateScene
+          diagram={diagram}
+          lesson={lesson}
+          stepOverride={stepOverride}
+          focus={focus}
+          onPick={onPick}
+        />
+      </div>
+    </>
   );
 }

@@ -1,22 +1,29 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { startCountdown, stepDuration } from "@/lib/player/playback";
 import { usePlayerStore } from "@/store/player";
 
-/** Step duration at 1x speed (milliseconds). */
-const STEP_MS = 1500;
+/** PlaybackStatus mounts once per step, so seeking discards the old deadline. */
+export function usePlayerTicker(guided: boolean): number {
+  const playing = usePlayerStore(s => s.playing);
+  const speed = usePlayerStore(s => s.speed);
+  const next = usePlayerStore(s => s.next);
+  const current = usePlayerStore(s => s.timeline[s.stepIndex]);
+  const duration = stepDuration(current, guided);
+  const remaining = useRef(duration);
+  const [seconds, setSeconds] = useState(Math.ceil(duration / speed / 1000));
 
-/** Advances the player automatically while playing, at the chosen speed. */
-export function usePlayerTicker(): void {
-  const playing = usePlayerStore((s) => s.playing);
-  const speed = usePlayerStore((s) => s.speed);
-  const next = usePlayerStore((s) => s.next);
+  useEffect(() => {
+    remaining.current = duration;
+  }, [current, duration]);
 
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(next, STEP_MS / speed);
-    return () => window.clearInterval(id);
-  }, [playing, speed, next]);
+    const stop = startCountdown(remaining.current, speed, setSeconds, next);
+    return () => { remaining.current = stop(); };
+  }, [playing, speed, next, current, duration]);
+  return seconds;
 }
 
 /** Keyboard controls: Space = play/pause, Left/Right = step, Home = restart. */
@@ -28,6 +35,8 @@ export function usePlayerShortcuts(): void {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      // A focused control (such as the step timeline) already handled this key.
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&

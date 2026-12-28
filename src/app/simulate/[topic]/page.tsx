@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { getPageLesson, lessonMetadata } from "@/lib/metadata";
 import SimulatePlayer from "@/components/player/SimulatePlayer";
-import { listLessonTopics, loadLesson } from "@/lib/lesson/load";
+import { listLessonTopics } from "@/lib/lesson/load";
 
 type PageProps = {
   params: Promise<{ topic: string }>;
@@ -13,9 +13,12 @@ export function generateStaticParams() {
   return listLessonTopics().map((topic) => ({ topic }));
 }
 
+export async function generateMetadata({ params }: PageProps) {
+  return lessonMetadata((await params).topic, "Simulate");
+}
+
 export default async function SimulatePage({ params }: PageProps) {
   const { topic } = await params;
-  const result = loadLesson(topic);
-  if (!result.ok) notFound();
-  return <SimulatePlayer key={result.lesson.topic} lesson={result.lesson} />;
+  const lesson = getPageLesson(topic);
+  return <SimulatePlayer key={lesson.topic} lesson={lesson} />;
 }

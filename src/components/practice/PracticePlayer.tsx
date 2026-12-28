@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LessonHeader from "@/components/nav/LessonHeader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SimulateSceneView from "@/components/player/SimulateSceneView";
 import type { Lesson } from "@/lib/lesson/schema";
@@ -103,28 +104,11 @@ export default function PracticePlayer({ lesson }: { lesson: Lesson }) {
 
   return (
     <main className="simulate">
-      <header className="sim-header">
-        <Link href="/" className="back-link">
-          ← Concept3D
-        </Link>
-        <div className="sim-heading">
-          <h1>{lesson.title}</h1>
-          <p>
-            Practice · {total} {total === 1 ? "question" : "questions"}
-          </p>
-        </div>
-        <nav className="header-links" aria-label="Lesson pages">
-          <Link href={`/explain/${lesson.topic}`} className="btn btn-small btn-link">
-            Explain
-          </Link>
-          <Link
-            href={`/simulate/${lesson.topic}`}
-            className="btn btn-primary btn-small btn-link"
-          >
-            Simulate
-          </Link>
-        </nav>
-      </header>
+      <LessonHeader
+        lesson={lesson}
+        current="Practice"
+        detail={`${total} ${total === 1 ? "question" : "questions"}`}
+      />
 
       {total === 0 || !question ? (
         <div className="library-body">
@@ -208,7 +192,7 @@ export default function PracticePlayer({ lesson }: { lesson: Lesson }) {
               <h2>Your answer</h2>
               {status === "unanswered" ? (
                 <p className="input-help">
-                  Click a call block, array cell or person in the 3D scene.
+                  Select the matching item in the 3D scene.
                 </p>
               ) : (
                 <>

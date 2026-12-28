@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { getPageLesson, lessonMetadata } from "@/lib/metadata";
 import PracticePlayer from "@/components/practice/PracticePlayer";
-import { listLessonTopics, loadLesson } from "@/lib/lesson/load";
+import { listLessonTopics } from "@/lib/lesson/load";
 
 type PageProps = {
   params: Promise<{ topic: string }>;
@@ -13,9 +13,12 @@ export function generateStaticParams() {
   return listLessonTopics().map((topic) => ({ topic }));
 }
 
+export async function generateMetadata({ params }: PageProps) {
+  return lessonMetadata((await params).topic, "Practice");
+}
+
 export default async function PracticePage({ params }: PageProps) {
   const { topic } = await params;
-  const result = loadLesson(topic);
-  if (!result.ok) notFound();
-  return <PracticePlayer key={result.lesson.topic} lesson={result.lesson} />;
+  const lesson = getPageLesson(topic);
+  return <PracticePlayer key={lesson.topic} lesson={lesson} />;
 }

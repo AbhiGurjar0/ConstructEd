@@ -1,0 +1,1044 @@
+{
+  "version": "1",
+  "topic": "shortest-subarray",
+  "title": "Shortest subarray with sum at least 7",
+  "summary": "Find the shortest nonempty slice totaling at least 7, even when some values are negative.",
+  "keywords": [
+    "shortest subarray",
+    "prefix sum deque",
+    "shortest sum"
+  ],
+  "category": "stacks-and-queues",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Find the shortest nonempty slice totaling at least 7, even when some values are negative. Start with [2, -1, 2, 4, 3]."
+    },
+    {
+      "title": "How it works",
+      "text": "The difference of two prefix sums gives a slice total. Keep possible starts in increasing order of prefix sum. A later start with a smaller sum dominates an older one. Remove a qualifying front because waiting longer cannot improve its length."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each prefix enters and leaves the deque once. Advancing a head index avoids copying elements. Time and space are O(n). A missing answer is reported as −1."
+    },
+    {
+      "title": "Check the result",
+      "text": "shortestSum returns 2. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function shortestSum(a) {",
+    "  const sums = [0], q = [0];",
+    "  let head = 0, best = a.length + 1;",
+    "  for (let i = 0; i < a.length; i++) {",
+    "    const sum = sums[i] + a[i];",
+    "    sums.push(sum);",
+    "    while (head < q.length && sum - sums[q[head]] >= 7) {",
+    "      best = Math.min(best, i + 1 - q[head]);",
+    "      head++;",
+    "    }",
+    "    while (head < q.length && sums[q[q.length - 1]] >= sum) {",
+    "      q.pop();",
+    "    }",
+    "    q.push(i + 1);",
+    "  }",
+    "  return best > a.length ? -1 : best;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Find the shortest nonempty slice totaling at least 7, even when some values are negative.",
+    "Prefix zero represents taking no numbers. The queue holds prefix positions.",
+    "A length larger than the input marks an unanswered search.",
+    "Extend the prefix by one cell.",
+    "Compute the new total from the previous prefix.",
+    "Save the prefix at position i + 1.",
+    "The earliest remaining start makes a qualifying slice.",
+    "Compare the length with the shortest seen so far.",
+    "Retire this start after using its earliest qualifying end.",
+    "No further start at the front qualifies yet.",
+    "Later starts with smaller sums are better candidates.",
+    "Remove a dominated candidate.",
+    "Live prefixes now increase strictly.",
+    "Offer the new prefix as a future start.",
+    "All endpoints have been tried.",
+    "Return −1 only if no qualifying slice exists.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      2,
+      -1,
+      2,
+      4,
+      3
+    ],
+    "items": {
+      "minLength": 1,
+      "min": -9,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "shortest",
+    "array": [
+      2,
+      -1,
+      2,
+      4,
+      3
+    ],
+    "questions": [
+      {
+        "index": 1,
+        "prompt": "Which number makes a running sum decrease?",
+        "explanation": "Adding −1 takes the prefix from 2 to 1."
+      },
+      {
+        "index": 3,
+        "prompt": "Where does the first qualifying prefix end?",
+        "explanation": "2 − 1 + 2 + 4 equals 7."
+      },
+      {
+        "index": 4,
+        "prompt": "Where does the shortest qualifying slice end?",
+        "explanation": "The last two values 4 and 3 reach 7 together."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function shortestSum. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "shortestSum",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [2, -1, 2, 4, 3]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[2, -1, 2, 4, 3]"
+    },
+    {
+      "description": "sums = [0] · q = [0]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "sums": [
+            0
+          ],
+          "q": [
+            0
+          ]
+        }
+      },
+      "name": "sums",
+      "value": "[0]"
+    },
+    {
+      "description": "head = 0 · best = 6",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "head": 0,
+          "best": 6
+        }
+      },
+      "name": "head",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · best = 6",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "best": 6
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · sum = 2 · sums = [0]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sum": 2,
+          "sums": [
+            0
+          ]
+        }
+      },
+      "name": "sum",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 2 · sums = [0, 2] · sum = 2",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sums": [
+            0,
+            2
+          ],
+          "sum": 2
+        }
+      },
+      "name": "sums",
+      "value": "[0, 2]"
+    },
+    {
+      "description": "a[0] = 2 · q = [0, 1] · head = 0 · best = 6",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "q": [
+            0,
+            1
+          ],
+          "head": 0,
+          "best": 6
+        }
+      },
+      "name": "q",
+      "value": "[0, 1]"
+    },
+    {
+      "description": "a[1] = -1 · i = 1 · best = 6",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "best": 6
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = -1 · sum = 1 · sums = [0, 2]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sum": 1,
+          "sums": [
+            0,
+            2
+          ]
+        }
+      },
+      "name": "sum",
+      "value": 1
+    },
+    {
+      "description": "a[1] = -1 · sums = [0, 2, 1] · sum = 1",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sums": [
+            0,
+            2,
+            1
+          ],
+          "sum": 1
+        }
+      },
+      "name": "sums",
+      "value": "[0, 2, 1]"
+    },
+    {
+      "description": "a[1] = -1 · head = 0 · q = [0, 1] · sum = 1",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "head": 0,
+          "q": [
+            0,
+            1
+          ],
+          "sum": 1
+        }
+      },
+      "name": "head",
+      "value": 0
+    },
+    {
+      "description": "a[1] = -1 · q = [0] · sum = 1",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "q": [
+            0
+          ],
+          "sum": 1
+        }
+      },
+      "name": "q",
+      "value": "[0]"
+    },
+    {
+      "description": "a[1] = -1 · q = [0, 2] · head = 0 · best = 6",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "q": [
+            0,
+            2
+          ],
+          "head": 0,
+          "best": 6
+        }
+      },
+      "name": "q",
+      "value": "[0, 2]"
+    },
+    {
+      "description": "a[2] = 2 · i = 2 · best = 6",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "best": 6
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 2 · sum = 3 · sums = [0, 2, 1]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sum": 3,
+          "sums": [
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "name": "sum",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 2 · sums = [0, 2, 1, 3] · sum = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sums": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "sum": 3
+        }
+      },
+      "name": "sums",
+      "value": "[0, 2, 1, 3]"
+    },
+    {
+      "description": "a[2] = 2 · q = [0, 2, 3] · head = 0 · best = 6",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "q": [
+            0,
+            2,
+            3
+          ],
+          "head": 0,
+          "best": 6
+        }
+      },
+      "name": "q",
+      "value": "[0, 2, 3]"
+    },
+    {
+      "description": "a[3] = 4 · i = 3 · best = 6",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "best": 6
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 4 · sum = 7 · sums = [0, 2, 1, 3]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sum": 7,
+          "sums": [
+            0,
+            2,
+            1,
+            3
+          ]
+        }
+      },
+      "name": "sum",
+      "value": 7
+    },
+    {
+      "description": "a[3] = 4 · sums = [0, 2, 1, 3, 7] · sum = 7",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sums": [
+            0,
+            2,
+            1,
+            3,
+            7
+          ],
+          "sum": 7
+        }
+      },
+      "name": "sums",
+      "value": "[0, 2, 1, 3, 7]"
+    },
+    {
+      "description": "a[0] = 2 · a[3] = 4 · head = 0 · q = [0, 2, 3] · sum = 7",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 0,
+          "i": 3
+        },
+        "locals": {
+          "head": 0,
+          "q": [
+            0,
+            2,
+            3
+          ],
+          "sum": 7
+        }
+      },
+      "name": "head",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · a[3] = 4 · best = 4 · head = 0 · q = [0, 2, 3]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 0,
+          "i": 3
+        },
+        "locals": {
+          "best": 4,
+          "head": 0,
+          "q": [
+            0,
+            2,
+            3
+          ]
+        }
+      },
+      "name": "best",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 4 · head = 1 · best = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "head": 1,
+          "best": 4
+        }
+      },
+      "name": "head",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 4 · q = [0, 2, 3, 4] · head = 1 · best = 4",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "q": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "head": 1,
+          "best": 4
+        }
+      },
+      "name": "q",
+      "value": "[0, 2, 3, 4]"
+    },
+    {
+      "description": "a[4] = 3 · i = 4 · best = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "best": 4
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 3 · sum = 10 · sums = [0, 2, 1, 3, 7]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sum": 10,
+          "sums": [
+            0,
+            2,
+            1,
+            3,
+            7
+          ]
+        }
+      },
+      "name": "sum",
+      "value": 10
+    },
+    {
+      "description": "a[4] = 3 · sums = [0, 2, 1, 3, 7, 10] · sum = 10",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sums": [
+            0,
+            2,
+            1,
+            3,
+            7,
+            10
+          ],
+          "sum": 10
+        }
+      },
+      "name": "sums",
+      "value": "[0, 2, 1, 3, 7, 10]"
+    },
+    {
+      "description": "a[2] = 2 · a[4] = 3 · head = 1 · q = [0, 2, 3, 4] · sum = 10",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 2,
+          "i": 4
+        },
+        "locals": {
+          "head": 1,
+          "q": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "sum": 10
+        }
+      },
+      "name": "head",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 2 · a[4] = 3 · best = 3 · head = 1 · q = [0, 2, 3, 4]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 2,
+          "i": 4
+        },
+        "locals": {
+          "best": 3,
+          "head": 1,
+          "q": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "name": "best",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 3 · head = 2 · best = 3",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "head": 2,
+          "best": 3
+        }
+      },
+      "name": "head",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 4 · a[4] = 3 · head = 2 · q = [0, 2, 3, 4] · sum = 10",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 3,
+          "i": 4
+        },
+        "locals": {
+          "head": 2,
+          "q": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "sum": 10
+        }
+      },
+      "name": "q",
+      "value": "[0, 2, 3, 4]"
+    },
+    {
+      "description": "a[3] = 4 · a[4] = 3 · best = 2 · head = 2 · q = [0, 2, 3, 4]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "start": 3,
+          "i": 4
+        },
+        "locals": {
+          "best": 2,
+          "head": 2,
+          "q": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "name": "best",
+      "value": 2
+    },
+    {
+      "description": "a[4] = 3 · head = 3 · best = 2",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "head": 3,
+          "best": 2
+        }
+      },
+      "name": "head",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 3 · q = [0, 2, 3, 4, 5] · head = 3 · best = 2",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "q": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "head": 3,
+          "best": 2
+        }
+      },
+      "name": "q",
+      "value": "[0, 2, 3, 4, 5]"
+    },
+    {
+      "description": "shortestSum returns 2.",
+      "line": 16,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          -1,
+          2,
+          4,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 2
+    }
+  ]
+}

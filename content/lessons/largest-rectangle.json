@@ -1,0 +1,1240 @@
+{
+  "version": "1",
+  "topic": "largest-rectangle",
+  "title": "Largest rectangle in a histogram",
+  "summary": "Find the largest rectangle that fits under adjacent bars of unit width.",
+  "keywords": [
+    "histogram",
+    "largest rectangle in histogram",
+    "monotonic stack"
+  ],
+  "category": "stacks-and-queues",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Find the largest rectangle that fits under adjacent bars of unit width. Start with [2, 1, 5, 6, 2, 3]."
+    },
+    {
+      "title": "How it works",
+      "text": "Keep indices in order of increasing height. When a shorter bar arrives, it fixes the right boundary for every taller bar on top. The next remaining index gives the left boundary. A final empty position clears the stack."
+    },
+    {
+      "title": "Time and space",
+      "text": "Each index enters and leaves once. This takes O(n) time and O(n) space. Equal heights may stay together because the earliest one eventually spans the full width."
+    },
+    {
+      "title": "Check the result",
+      "text": "largestRectangle returns 10. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function largestRectangle(a) {",
+    "  const stack = [];",
+    "  let best = 0;",
+    "  for (let i = 0; i <= a.length; i++) {",
+    "    while (stack.length && (i === a.length || a[stack[stack.length - 1]] > a[i])) {",
+    "      const j = stack.pop();",
+    "      const left = stack.length ? stack[stack.length - 1] : -1;",
+    "      best = Math.max(best, a[j] * (i - left - 1));",
+    "    }",
+    "    if (i < a.length) stack.push(i);",
+    "  }",
+    "  return best;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Find the largest rectangle that fits under adjacent bars of unit width.",
+    "Store positions so the width can be calculated later.",
+    "Start with zero area before examining any bars.",
+    "Visit each bar and one extra position to finish pending rectangles.",
+    "Close taller bars until the stack is ordered again.",
+    "The removed bar supplies the height of a candidate.",
+    "A missing smaller bar to the left acts like a wall at position −1.",
+    "Multiply the height by the number of positions strictly between the walls.",
+    "All taller bars now have their final widths.",
+    "Save the current real bar for a future right boundary.",
+    "Every real bar has been processed.",
+    "Send back the largest area.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      2,
+      1,
+      5,
+      6,
+      2,
+      3
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "histogram",
+    "array": [
+      2,
+      1,
+      5,
+      6,
+      2,
+      3
+    ],
+    "questions": [
+      {
+        "index": 1,
+        "prompt": "Which bar first forces a taller bar off the stack?",
+        "explanation": "Height 1 cuts off the first bar of height 2."
+      },
+      {
+        "index": 3,
+        "prompt": "Which bar is removed first when the second height 2 arrives?",
+        "explanation": "The last bar pushed was height 6."
+      },
+      {
+        "index": 2,
+        "prompt": "Which bar sets the height of the winning rectangle of width two?",
+        "explanation": "Heights 5 and 6 support a rectangle of height 5 and area 10."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function largestRectangle. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "largestRectangle",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [2, 1, 5, 6, 2, 3]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[2, 1, 5, 6, 2, 3]"
+    },
+    {
+      "description": "stack = []",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "stack": []
+        }
+      },
+      "name": "stack",
+      "value": "[]"
+    },
+    {
+      "description": "best = 0 · stack = []",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "best": 0,
+          "stack": []
+        }
+      },
+      "name": "best",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · best = 0 · stack = []",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "best": 0,
+          "stack": []
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · stack = [0] · best = 0",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "stack": [
+            0
+          ],
+          "best": 0
+        }
+      },
+      "name": "stack",
+      "value": "[0]"
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · best = 0 · stack = [0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "best": 0,
+          "stack": [
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · best = 0 · stack = [0]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "best": 0,
+          "stack": [
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · a[0] = 2 · j = 0 · stack = [] · best = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 1,
+          "j": 0
+        },
+        "locals": {
+          "j": 0,
+          "stack": [],
+          "best": 0
+        }
+      },
+      "name": "j",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · left = -1 · j = 0 · best = 0 · stack = []",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 0
+        },
+        "locals": {
+          "left": -1,
+          "j": 0,
+          "best": 0,
+          "stack": []
+        }
+      },
+      "name": "left",
+      "value": -1
+    },
+    {
+      "description": "a[1] = 1 · a[0] = 2 · best = 2 · j = 0 · stack = []",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 1,
+          "j": 0
+        },
+        "locals": {
+          "best": 2,
+          "j": 0,
+          "stack": []
+        }
+      },
+      "name": "best",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 1 · stack = [1] · best = 2",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "stack": [
+            1
+          ],
+          "best": 2
+        }
+      },
+      "name": "stack",
+      "value": "[1]"
+    },
+    {
+      "description": "a[2] = 5 · i = 2 · best = 2 · stack = [1]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "best": 2,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · stack = [1, 2] · best = 2",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "stack": [
+            1,
+            2
+          ],
+          "best": 2
+        }
+      },
+      "name": "stack",
+      "value": "[1, 2]"
+    },
+    {
+      "description": "a[3] = 6 · i = 3 · best = 2 · stack = [1, 2]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "best": 2,
+          "stack": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 6 · stack = [1, 2, 3] · best = 2",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "stack": [
+            1,
+            2,
+            3
+          ],
+          "best": 2
+        }
+      },
+      "name": "stack",
+      "value": "[1, 2, 3]"
+    },
+    {
+      "description": "a[4] = 2 · i = 4 · best = 2 · stack = [1, 2, 3]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "best": 2,
+          "stack": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 2 · i = 4 · best = 2 · stack = [1, 2, 3]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "best": 2,
+          "stack": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 2 · a[3] = 6 · j = 3 · stack = [1, 2] · best = 2",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4,
+          "j": 3
+        },
+        "locals": {
+          "j": 3,
+          "stack": [
+            1,
+            2
+          ],
+          "best": 2
+        }
+      },
+      "name": "j",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 5 · a[3] = 6 · left = 2 · j = 3 · best = 2 · stack = [1, 2]",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "left": 2,
+          "j": 3
+        },
+        "locals": {
+          "left": 2,
+          "j": 3,
+          "best": 2,
+          "stack": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "left",
+      "value": 2
+    },
+    {
+      "description": "a[4] = 2 · a[3] = 6 · best = 6 · j = 3 · stack = [1, 2]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4,
+          "j": 3
+        },
+        "locals": {
+          "best": 6,
+          "j": 3,
+          "stack": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "best",
+      "value": 6
+    },
+    {
+      "description": "a[4] = 2 · i = 4 · best = 6 · stack = [1, 2]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "best": 6,
+          "stack": [
+            1,
+            2
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 2 · a[2] = 5 · j = 2 · stack = [1] · best = 6",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4,
+          "j": 2
+        },
+        "locals": {
+          "j": 2,
+          "stack": [
+            1
+          ],
+          "best": 6
+        }
+      },
+      "name": "j",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 1 · a[2] = 5 · left = 1 · j = 2 · best = 6 · stack = [1]",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "left": 1,
+          "j": 2
+        },
+        "locals": {
+          "left": 1,
+          "j": 2,
+          "best": 6,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "left",
+      "value": 1
+    },
+    {
+      "description": "a[4] = 2 · a[2] = 5 · best = 10 · j = 2 · stack = [1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4,
+          "j": 2
+        },
+        "locals": {
+          "best": 10,
+          "j": 2,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "best",
+      "value": 10
+    },
+    {
+      "description": "a[4] = 2 · stack = [1, 4] · best = 10",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "stack": [
+            1,
+            4
+          ],
+          "best": 10
+        }
+      },
+      "name": "stack",
+      "value": "[1, 4]"
+    },
+    {
+      "description": "a[5] = 3 · i = 5 · best = 10 · stack = [1, 4]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5,
+          "best": 10,
+          "stack": [
+            1,
+            4
+          ]
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 3 · stack = [1, 4, 5] · best = 10",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "stack": [
+            1,
+            4,
+            5
+          ],
+          "best": 10
+        }
+      },
+      "name": "stack",
+      "value": "[1, 4, 5]"
+    },
+    {
+      "description": "i = 6 · best = 10 · stack = [1, 4, 5]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 6,
+          "best": 10,
+          "stack": [
+            1,
+            4,
+            5
+          ]
+        }
+      },
+      "name": "i",
+      "value": 6
+    },
+    {
+      "description": "i = 6 · best = 10 · stack = [1, 4, 5]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 6,
+          "best": 10,
+          "stack": [
+            1,
+            4,
+            5
+          ]
+        }
+      },
+      "name": "i",
+      "value": 6
+    },
+    {
+      "description": "a[5] = 3 · j = 5 · stack = [1, 4] · best = 10",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 5
+        },
+        "locals": {
+          "j": 5,
+          "stack": [
+            1,
+            4
+          ],
+          "best": 10
+        }
+      },
+      "name": "j",
+      "value": 5
+    },
+    {
+      "description": "a[4] = 2 · a[5] = 3 · left = 4 · j = 5 · best = 10 · stack = [1, 4]",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "left": 4,
+          "j": 5
+        },
+        "locals": {
+          "left": 4,
+          "j": 5,
+          "best": 10,
+          "stack": [
+            1,
+            4
+          ]
+        }
+      },
+      "name": "left",
+      "value": 4
+    },
+    {
+      "description": "a[5] = 3 · best = 10 · j = 5 · stack = [1, 4]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 5
+        },
+        "locals": {
+          "best": 10,
+          "j": 5,
+          "stack": [
+            1,
+            4
+          ]
+        }
+      },
+      "name": "best",
+      "value": 10
+    },
+    {
+      "description": "i = 6 · best = 10 · stack = [1, 4]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 6,
+          "best": 10,
+          "stack": [
+            1,
+            4
+          ]
+        }
+      },
+      "name": "i",
+      "value": 6
+    },
+    {
+      "description": "a[4] = 2 · j = 4 · stack = [1] · best = 10",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 4
+        },
+        "locals": {
+          "j": 4,
+          "stack": [
+            1
+          ],
+          "best": 10
+        }
+      },
+      "name": "j",
+      "value": 4
+    },
+    {
+      "description": "a[1] = 1 · a[4] = 2 · left = 1 · j = 4 · best = 10 · stack = [1]",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "left": 1,
+          "j": 4
+        },
+        "locals": {
+          "left": 1,
+          "j": 4,
+          "best": 10,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "left",
+      "value": 1
+    },
+    {
+      "description": "a[4] = 2 · best = 10 · j = 4 · stack = [1]",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 4
+        },
+        "locals": {
+          "best": 10,
+          "j": 4,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "best",
+      "value": 10
+    },
+    {
+      "description": "i = 6 · best = 10 · stack = [1]",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 6,
+          "best": 10,
+          "stack": [
+            1
+          ]
+        }
+      },
+      "name": "i",
+      "value": 6
+    },
+    {
+      "description": "a[1] = 1 · j = 1 · stack = [] · best = 10",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 1
+        },
+        "locals": {
+          "j": 1,
+          "stack": [],
+          "best": 10
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · left = -1 · j = 1 · best = 10 · stack = []",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 1
+        },
+        "locals": {
+          "left": -1,
+          "j": 1,
+          "best": 10,
+          "stack": []
+        }
+      },
+      "name": "left",
+      "value": -1
+    },
+    {
+      "description": "a[1] = 1 · best = 10 · j = 1 · stack = []",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {
+          "j": 1
+        },
+        "locals": {
+          "best": 10,
+          "j": 1,
+          "stack": []
+        }
+      },
+      "name": "best",
+      "value": 10
+    },
+    {
+      "description": "stack = [] · best = 10",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {
+          "stack": [],
+          "best": 10
+        }
+      },
+      "name": "stack",
+      "value": "[]"
+    },
+    {
+      "description": "largestRectangle returns 10.",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 10
+    }
+  ]
+}

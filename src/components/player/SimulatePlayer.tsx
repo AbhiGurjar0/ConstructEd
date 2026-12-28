@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import LessonHeader from "@/components/nav/LessonHeader";
 import type { AskPick, MistakeResult } from "@/lib/ai/types";
 import { validateLesson, type InputValue, type Lesson } from "@/lib/lesson/schema";
+import { EVENT_SECONDS } from "@/lib/player/journey";
 import { CALL_COLORS } from "@/lib/player/colors";
 import { deriveSceneState } from "@/lib/player/derive";
+import { deriveArrayState } from "@/lib/player/deriveArray";
 import { deriveQueueState } from "@/lib/player/deriveQueue";
 import { formatArgs, formatValue } from "@/lib/player/format";
+import { buildWalkthrough, playbackIndex } from "@/lib/player/walkthrough";
 import { buildPrediction } from "@/lib/player/predict";
 import type { ScenePick } from "@/lib/practice/types";
 import { markCompleted } from "@/lib/progress";
@@ -17,12 +20,13 @@ import { usePlayerStore } from "@/store/player";
 import AskPanel from "./AskPanel";
 import CallInspector from "./CallInspector";
 import CodePanel from "./CodePanel";
+import ExecutionStage from "./ExecutionStage";
 import InputBox from "./InputBox";
 import PlayerControls from "./PlayerControls";
 import SimulateSceneView from "./SimulateSceneView";
-import { usePlayerShortcuts, usePlayerTicker } from "./usePlayerTicker";
+import { usePlayerShortcuts } from "./usePlayerTicker";
 
-const LEGEND = [
+const CALL_LEGEND = [
   { label: "Active call", color: CALL_COLORS.active },
   { label: "Waiting call", color: CALL_COLORS.waiting },
   { label: "Base case", color: CALL_COLORS.base },
@@ -36,7 +40,9 @@ const LEGEND = [
 export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
   const loadLesson = usePlayerStore((s) => s.loadLesson);
   const setInputValue = usePlayerStore((s) => s.setInputValue);
-  const stepIndex = usePlayerStore((s) => s.stepIndex);
+  const stepIndex = usePlayerStore((s) => s.topic === lesson.topic ? s.stepIndex : 0);
+  const stored = usePlayerStore((s) => s.topic === lesson.topic ? s.timeline : null);
+  const timeline = useMemo(() => stored ?? buildWalkthrough(lesson), [stored, lesson]);
   const playing = usePlayerStore((s) => s.playing);
   const pause = usePlayerStore((s) => s.pause);
   const next = usePlayerStore((s) => s.next);
@@ -57,6 +63,7 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
   const [mistakeLoading, setMistakeLoading] = useState(false);
   const [mistakeError, setMistakeError] = useState<string | null>(null);
   const [pickedItem, setPickedItem] = useState<ScenePick | null>(null);
+  const [theater, setTheater] = useState(false);
   const replayTimer = useRef<number | null>(null);
 
   // A trace rebuilt from a different input belongs to the lesson it was built from.
@@ -66,6 +73,39 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     loadLesson(lesson);
   }, [lesson, loadLesson]);
+
+  const leaveTheater = useCallback(() => {
+    setTheater(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }, []);
+
+  function enterTheater() {
+    setTheater(true);
+    // Native fullscreen when the browser allows it; the fixed overlay still
+    // works as a full-screen view when the request is denied.
+    void document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+
+  useEffect(() => {
+    if (!theater) return;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") leaveTheater();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [theater, leaveTheater]);
+
+  useEffect(() => {
+    function onFullscreenChange() {
+      if (!document.fullscreenElement) setTheater(false);
+    }
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -79,6 +119,15 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
       try {
         const trace = await run(lesson.topic, value);
         const updated: Lesson = { ...lesson, trace };
+        if (Array.isArray(value) && lesson.input?.type === "numberArray") {
+          // Keep the algorithm's chosen visualization for the new input. Practice
+          // questions are tied to the saved example, so they are not carried over.
+          updated.data = {
+            ...(lesson.data?.view ? { view: lesson.data.view } : {}),
+            array: [...value],
+          };
+          updated.input = { ...lesson.input, default: value };
+        }
         const checked = validateLesson(updated);
         if (!checked.ok) throw new Error(checked.errors.join("; "));
         setRebuilt({ base: lesson, lesson: checked.lesson });
@@ -98,14 +147,15 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
     [lesson, run, loadLesson, setInputValue],
   );
 
-  usePlayerTicker();
   usePlayerShortcuts();
 
+  const current = timeline[stepIndex];
+  const traceIndex = current?.traceIndex ?? 0;
   const state = useMemo(
-    () => deriveSceneState(activeLesson, stepIndex),
-    [activeLesson, stepIndex],
+    () => deriveSceneState(activeLesson, traceIndex),
+    [activeLesson, traceIndex],
   );
-  const event = state.currentEvent;
+  const event = current ?? state.currentEvent;
   const selectedCall = state.calls.find((call) => call.id === selectedCallId) ?? null;
   const parentCall =
     selectedCall?.parent != null
@@ -114,8 +164,8 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
 
   // --- Predict mode (A7) ---
   const predictQuestion = useMemo(
-    () => (predictMode ? buildPrediction(activeLesson, stepIndex) : null),
-    [predictMode, activeLesson, stepIndex],
+    () => (predictMode ? buildPrediction(activeLesson, stepIndex, timeline) : null),
+    [predictMode, activeLesson, stepIndex, timeline],
   );
   const activePredictionChoice =
     predictChoice && predictChoice.forStep === stepIndex ? predictChoice : null;
@@ -140,10 +190,10 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
 
   // Mark the topic completed once the learner reaches the last step.
   useEffect(() => {
-    if (stepIndex > 0 && stepIndex >= activeLesson.trace.length - 1) {
+    if (stepIndex > 0 && stepIndex === timeline.length - 1) {
       markCompleted(activeLesson.topic);
     }
-  }, [stepIndex, activeLesson]);
+  }, [stepIndex, timeline, activeLesson]);
 
   const shownError =
     actionError?.topic === lesson.topic
@@ -155,13 +205,23 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
   // --- Mistake finder (A7) ---
   async function findMistake() {
     if (mistakeLoading) return;
+    // Custom arrays can have different steps from the server's saved example.
+    if (activeLesson !== lesson && event.type === "update" && event.snapshot) {
+      setMistake({
+        source: "heuristic",
+        misunderstanding: "Check which value belongs to the input and which belongs to a working variable.",
+        tip: activeLesson.lineExplanations?.[(event.line ?? 1) - 1] ?? event.description,
+        replayStep: stepIndex,
+      });
+      return;
+    }
     setMistakeLoading(true);
     setMistakeError(null);
     try {
       const response = await fetch("/api/ai/mistake", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topic: activeLesson.topic, stepIndex }),
+        body: JSON.stringify({ topic: activeLesson.topic, stepIndex: traceIndex }),
       });
       let data: {
         source?: unknown;
@@ -188,10 +248,7 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
         source: data.source === "ai" ? "ai" : "heuristic",
         misunderstanding: data.misunderstanding,
         tip: typeof data.tip === "string" ? data.tip : "",
-        replayStep: Math.max(
-          0,
-          Math.min(Math.trunc(data.replayStep), activeLesson.trace.length - 1),
-        ),
+        replayStep: Math.max(0, playbackIndex(timeline, data.replayStep)),
       });
     } catch (cause) {
       setMistakeError(
@@ -208,7 +265,7 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
       replayTimer.current = null;
     }
     pause();
-    const last = activeLesson.trace.length - 1;
+    const last = timeline.length - 1;
     const goal = Math.max(0, Math.min(Math.trunc(target), last));
     const start = Math.max(0, goal - 1);
     goTo(start);
@@ -216,7 +273,7 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
       replayTimer.current = window.setTimeout(() => {
         goTo(goal);
         replayTimer.current = null;
-      }, 700);
+      }, (EVENT_SECONDS * 1000) / usePlayerStore.getState().speed);
     }
   }
 
@@ -229,13 +286,13 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
       ? `${selectedCall.name}(${formatArgs(selectedCall.args)})`
       : `Call ${selectedCall.id}`;
   } else if (pickedItem?.kind === "cell" && activeLesson.data?.array) {
-    const value = activeLesson.data.array[pickedItem.index];
+    const value = deriveArrayState(activeLesson, traceIndex)?.values[pickedItem.index];
     if (value !== undefined) {
       askPick = pickedItem;
       askLabel = `Cell ${pickedItem.index} (value ${formatValue(value)})`;
     }
   } else if (pickedItem?.kind === "queue") {
-    const queue = deriveQueueState(activeLesson, stepIndex);
+    const queue = deriveQueueState(activeLesson, traceIndex);
     if (queue?.items.some((item) => item.label === pickedItem.label)) {
       askPick = pickedItem;
       askLabel = pickedItem.label;
@@ -249,63 +306,117 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
         : `queue-${askPick.label}`
     : "none";
 
-  return (
-    <main className="simulate">
-      <header className="sim-header">
-        <Link href="/" className="back-link">
-          ← Concept3D
-        </Link>
-        <div className="sim-heading">
-          <h1>{activeLesson.title}</h1>
-          <p>
-            {activeLesson.category} · {activeLesson.difficulty} · {activeLesson.trace.length} steps
-          </p>
-        </div>
-        <nav className="header-links" aria-label="Lesson pages">
-          <Link
-            href={`/explain/${activeLesson.topic}`}
-            className="btn btn-small btn-link"
-          >
-            Explain
-          </Link>
-          <Link
-            href={`/practice/${activeLesson.topic}`}
-            className="btn btn-small btn-link"
-          >
-            Practice
-          </Link>
-          <Link href="/library" className="btn btn-small btn-link">
-            Library
-          </Link>
-        </nav>
-        <span className={`status-badge status-${activeLesson.reviewStatus}`}>
-          {activeLesson.reviewStatus}
+  const showLegend = activeLesson.components.some(
+    (part) => part === "callTree" || part === "callStack",
+  );
+  const legend = showLegend ? (
+    <div className="scene-legend" aria-label="Colour legend">
+      {CALL_LEGEND.map((item) => (
+        <span key={item.label} className="legend-item">
+          <i style={{ background: item.color }} aria-hidden="true" />
+          {item.label}
         </span>
-      </header>
+      ))}
+    </div>
+  ) : null;
+  const scene = (
+    <>
+      <SimulateSceneView
+        lesson={activeLesson}
+        onPick={(pick) => setPickedItem(pick)}
+      />
+      {legend}
+      <p className="stage-hint">
+        Drag to rotate · Pinch or scroll to zoom · Select an item to inspect
+      </p>
+    </>
+  );
 
-      <div className="sim-body">
-        <section className="sim-stage" aria-label="3D scene and controls">
-          <SimulateSceneView
+  return (
+    <main className={`simulate${theater ? " theater-open" : ""}`}>
+      {theater ? (
+        <div
+          className="theater"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeLesson.title} full screen view`}
+        >
+          <header className="theater-bar">
+            <div className="theater-title">
+              <h1>{activeLesson.title}</h1>
+              <p>
+                {activeLesson.category.replaceAll("-", " ")} · {activeLesson.difficulty}
+              </p>
+            </div>
+            <span className="theater-step">
+              Step {stepIndex + 1} of {timeline.length}
+            </span>
+            <button type="button" className="btn btn-small theater-exit" onClick={leaveTheater}>
+              ✕ Exit full screen
+            </button>
+          </header>
+
+          <div className="theater-body">
+            <ExecutionStage
+              timeline={timeline}
+              index={stepIndex}
+              lines={activeLesson.code?.length ?? 0}
+            >
+              {scene}
+            </ExecutionStage>
+
+            <aside className="theater-side" aria-label="Code and playback controls">
+              <PlayerControls lesson={activeLesson} predictionPending={predictionPending} />
+              <CodePanel lesson={activeLesson} event={event} />
+            </aside>
+          </div>
+        </div>
+      ) : (
+        <>
+          <LessonHeader
             lesson={activeLesson}
-            onPick={(pick) => setPickedItem(pick)}
+            current="Simulate"
+            detail={`${activeLesson.category.replaceAll("-", " ")} · ${activeLesson.difficulty} · ${timeline.length} steps`}
           />
 
-          <div className="scene-legend" aria-label="Colour legend">
-            {LEGEND.map((item) => (
-              <span key={item.label} className="legend-item">
-                <i style={{ background: item.color }} aria-hidden="true" />
-                {item.label}
-              </span>
-            ))}
-          </div>
+          <div className="sim-body">
+            <ExecutionStage
+              timeline={timeline}
+              index={stepIndex}
+              lines={activeLesson.code?.length ?? 0}
+              actions={
+                <button
+                  type="button"
+                  className="btn btn-small stage-fullscreen"
+                  onClick={enterTheater}
+                  aria-label="Open full screen view with code and running flow"
+                >
+                  ⛶ Full screen
+                </button>
+              }
+            >
+              {scene}
+            </ExecutionStage>
 
-          <p className="stage-hint">
-            Drag to rotate · Scroll to zoom · Click a block, cell or person to inspect
-          </p>
-        </section>
-
-        <aside className="sim-panel">
-          <PlayerControls lesson={activeLesson} />
+            <aside className="sim-panel">
+          <PlayerControls lesson={activeLesson} predictionPending={predictionPending} />
+          {!activeLesson.lineExplanations && (
+            <section
+              className="panel-card now-card"
+              aria-live="polite"
+              aria-label="What is happening now"
+            >
+              <div className="now-head">
+                <span className={`event-pill event-${event.type}`}>{event.type}</span>
+                <span className="event-line">
+                  {event.line !== undefined ? `Line ${event.line}` : `Step ${stepIndex + 1}`}
+                </span>
+              </div>
+              <h2>What is happening now</h2>
+              <p className="now-text">{event.description}</p>
+            </section>
+          )}
+          <CodePanel lesson={activeLesson} event={event} />
 
           <section className="panel-card study-tools" aria-label="Study tools">
             <h2>Study tools</h2>
@@ -327,7 +438,7 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
                 onClick={() => {
                   void findMistake();
                 }}
-                disabled={mistakeLoading}
+                disabled={mistakeLoading || event.type === "code"}
               >
                 {mistakeLoading ? "Thinking…" : "Find my mistake"}
               </button>
@@ -337,6 +448,9 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
                 ? "Predict mode is on: the player pauses and asks what happens next before revealing the step."
                 : "Turn on Predict mode to quiz yourself before each next step."}
             </p>
+            {event.type === "code" && (
+              <p className="controls-hint">Find my mistake is available when the simulation changes.</p>
+            )}
             {mistakeError ? (
               <p className="input-error" role="alert">
                 {mistakeError}
@@ -468,30 +582,20 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
             />
           ) : null}
 
-          <section
-            className="panel-card now-card"
-            aria-live="polite"
-            aria-label="What is happening now"
-          >
-            <div className="now-head">
-              <span className={`event-pill event-${event.type}`}>{event.type}</span>
-              <span className="event-line">
-                {event.line !== undefined ? `Line ${event.line}` : `Step ${stepIndex + 1}`}
-              </span>
-            </div>
-            <h2>What is happening now</h2>
-            <p className="now-text">{event.description}</p>
-          </section>
-
-          <CodePanel lesson={activeLesson} currentLine={event.line} />
-
           <CallInspector
             call={selectedCall}
+            startStep={selectedCall ? playbackIndex(timeline, selectedCall.callStep) + 1 : 0}
             parent={parentCall}
             onClose={() => selectCall(null)}
           />
 
-          {askPick && askLabel ? (
+          {traceIndex >= 0 && askPick && askLabel && activeLesson !== lesson && activeLesson.input?.type === "numberArray" ? (
+            <section className="panel-card" aria-label="Selected cell">
+              <h2>{askLabel}</h2>
+              <p>{activeLesson.lineExplanations?.[(event.line ?? 1) - 1]}</p>
+              <p className="line-example">{event.description}</p>
+            </section>
+          ) : traceIndex >= 0 && askPick && askLabel ? (
             <AskPanel
               key={`${askKey}-${stepIndex}`}
               topic={activeLesson.topic}
@@ -502,6 +606,8 @@ export default function SimulatePlayer({ lesson }: { lesson: Lesson }) {
           ) : null}
         </aside>
       </div>
+        </>
+      )}
     </main>
   );
 }

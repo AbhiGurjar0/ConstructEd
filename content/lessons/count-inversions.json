@@ -1,0 +1,1680 @@
+{
+  "version": "1",
+  "topic": "count-inversions",
+  "title": "Counting inversions with merge sort",
+  "summary": "Count pairs that are out of order by merging increasingly large sorted runs.",
+  "keywords": [
+    "inversion count",
+    "count inversions",
+    "merge sort"
+  ],
+  "category": "sorting-and-selection",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Count pairs that are out of order by merging increasingly large sorted runs. Start with [2, 4, 1, 3, 5]."
+    },
+    {
+      "title": "How it works",
+      "text": "When a right-side number wins, every unread number on the left is larger. Count the whole remaining left run at once. Choosing the left on ties keeps equal pairs out of the count."
+    },
+    {
+      "title": "Time and space",
+      "text": "Merging takes O(n) work per level and there are O(log n) levels. Temporary arrays use O(n) extra space. Only pairs crossing the current split are counted on that merge."
+    },
+    {
+      "title": "Check the result",
+      "text": "inversions returns 3. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function inversions(a) {",
+    "  let count = 0;",
+    "  for (let width = 1; width < a.length; width *= 2) {",
+    "    for (let l = 0; l + width < a.length; l += 2 * width) {",
+    "      const m = l + width, r = Math.min(l + 2 * width, a.length);",
+    "      const left = a.slice(l, m), right = a.slice(m, r);",
+    "      let i = 0, j = 0;",
+    "      for (let k = l; k < r; k++) {",
+    "        if (j === right.length || (i < left.length && left[i] <= right[j])) {",
+    "          a[k] = left[i++];",
+    "        } else {",
+    "          count += left.length - i;",
+    "          a[k] = right[j++];",
+    "        }",
+    "      }",
+    "    }",
+    "  }",
+    "  return count;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Count pairs that are out of order by merging increasingly large sorted runs.",
+    "No reversed pairs have been counted yet.",
+    "Double the size of the sorted runs after each pass.",
+    "Pick two adjacent runs that both contain values.",
+    "Stop the last run at the array boundary.",
+    "Copy both runs so overwriting the array is safe.",
+    "Each copy gets its own read position.",
+    "Fill the merged region from left to right.",
+    "Choose the left when it is smaller or the right run is empty.",
+    "Copy a left item and advance its position.",
+    "A smaller right item beats all remaining left values.",
+    "Add exactly the number of unread left entries.",
+    "Copy the winning right item.",
+    "One more merged position is correct.",
+    "The two runs are now a single sorted run.",
+    "All pairs at this width are complete.",
+    "No larger split remains.",
+    "Return the number of inverted pairs.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      2,
+      4,
+      1,
+      3,
+      5
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "merge",
+    "array": [
+      2,
+      4,
+      1,
+      3,
+      5
+    ],
+    "questions": [
+      {
+        "index": 2,
+        "prompt": "Which cell is the smaller member of two inversions?",
+        "explanation": "1 forms inversions with both 2 and 4."
+      },
+      {
+        "index": 1,
+        "prompt": "Which earlier value forms an inversion with 3?",
+        "explanation": "Only 4 precedes 3 and exceeds it."
+      },
+      {
+        "index": 4,
+        "prompt": "Which final cell is already larger than every earlier item?",
+        "explanation": "5 creates no inversion."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function inversions. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "inversions",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [2, 4, 1, 3, 5]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[2, 4, 1, 3, 5]"
+    },
+    {
+      "description": "count = 0",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "count": 0
+        }
+      },
+      "name": "count",
+      "value": 0
+    },
+    {
+      "description": "width = 1 · count = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 1,
+          "count": 0
+        }
+      },
+      "name": "width",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 2 · l = 0 · width = 1",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 1
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · a[1] = 4 · m = 1 · r = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 1
+        },
+        "locals": {
+          "m": 1,
+          "r": 2
+        }
+      },
+      "name": "m",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 2 · a[1] = 4 · left = [2] · right = [4]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 1
+        },
+        "locals": {
+          "left": [
+            2
+          ],
+          "right": [
+            4
+          ]
+        }
+      },
+      "name": "left",
+      "value": "[2]"
+    },
+    {
+      "description": "i = 0 · j = 0 · count = 0",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 0,
+          "j": 0,
+          "count": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · k = 0 · count = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "k": 0,
+          "count": 0
+        }
+      },
+      "name": "k",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "i": 0,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 1 · count = 0",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "i": 1,
+          "count": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · k = 1 · count = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "k": 1,
+          "count": 0
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · i = 1 · j = 0",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "i": 1,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · count = 0 · i = 1 · left = [2]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "count": 0,
+          "i": 1,
+          "left": [
+            2
+          ]
+        }
+      },
+      "name": "count",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 4 · j = 1 · count = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "j": 1,
+          "count": 0
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · l = 2 · width = 1",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "l": 2,
+          "width": 1
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · a[3] = 3 · m = 3 · r = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 2,
+          "m": 3
+        },
+        "locals": {
+          "m": 3,
+          "r": 4
+        }
+      },
+      "name": "m",
+      "value": 3
+    },
+    {
+      "description": "a[2] = 1 · a[3] = 3 · left = [1] · right = [3]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 2,
+          "m": 3
+        },
+        "locals": {
+          "left": [
+            1
+          ],
+          "right": [
+            3
+          ]
+        }
+      },
+      "name": "left",
+      "value": "[1]"
+    },
+    {
+      "description": "i = 0 · j = 0 · count = 0",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 0,
+          "j": 0,
+          "count": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 1 · k = 2 · count = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "k": 2,
+          "count": 0
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · i = 0 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "i": 0,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 1 · i = 1 · count = 0",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "i": 1,
+          "count": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 3 · k = 3 · count = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "k": 3,
+          "count": 0
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 3 · i = 1 · j = 0",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "i": 1,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 3 · count = 0 · i = 1 · left = [1]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "count": 0,
+          "i": 1,
+          "left": [
+            1
+          ]
+        }
+      },
+      "name": "count",
+      "value": 0
+    },
+    {
+      "description": "a[3] = 3 · j = 1 · count = 0",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "j": 1,
+          "count": 0
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "width = 2 · count = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 2,
+          "count": 0
+        }
+      },
+      "name": "width",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 2 · l = 0 · width = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 2
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · a[2] = 1 · m = 2 · r = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 2
+        },
+        "locals": {
+          "m": 2,
+          "r": 4
+        }
+      },
+      "name": "m",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 2 · a[2] = 1 · left = [2, 4] · right = [1, 3]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 2
+        },
+        "locals": {
+          "left": [
+            2,
+            4
+          ],
+          "right": [
+            1,
+            3
+          ]
+        }
+      },
+      "name": "left",
+      "value": "[2, 4]"
+    },
+    {
+      "description": "i = 0 · j = 0 · count = 0",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 0,
+          "j": 0,
+          "count": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · k = 0 · count = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "k": 0,
+          "count": 0
+        }
+      },
+      "name": "k",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · i = 0 · j = 0",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "i": 0,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 2 · count = 2 · i = 0 · left = [2, 4]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          2,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "count": 2,
+          "i": 0,
+          "left": [
+            2,
+            4
+          ]
+        }
+      },
+      "name": "count",
+      "value": 2
+    },
+    {
+      "description": "The array becomes [1, 4, 1, 3, 5].",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "j": 1,
+          "count": 2
+        }
+      },
+      "name": "a",
+      "value": "[1, 4, 1, 3, 5]"
+    },
+    {
+      "description": "a[1] = 4 · k = 1 · count = 2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "k": 1,
+          "count": 2
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 4 · i = 0 · j = 1",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          4,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "i": 0,
+          "j": 1
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "The array becomes [1, 2, 1, 3, 5].",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "i": 1,
+          "count": 2
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 1, 3, 5]"
+    },
+    {
+      "description": "a[2] = 1 · k = 2 · count = 2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "k": 2,
+          "count": 2
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · i = 1 · j = 1",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "i": 1,
+          "j": 1
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · count = 3 · i = 1 · left = [2, 4]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "count": 3,
+          "i": 1,
+          "left": [
+            2,
+            4
+          ]
+        }
+      },
+      "name": "count",
+      "value": 3
+    },
+    {
+      "description": "The array becomes [1, 2, 3, 3, 5].",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "j": 2,
+          "count": 3
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 3, 3, 5]"
+    },
+    {
+      "description": "a[3] = 3 · k = 3 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "k": 3,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 3 · i = 1 · j = 2",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          3,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "i": 1,
+          "j": 2
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [1, 2, 3, 4, 5].",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "i": 2,
+          "count": 3
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "description": "width = 4 · count = 3",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 4,
+          "count": 3
+        }
+      },
+      "name": "width",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 1 · l = 0 · width = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · a[4] = 5 · m = 4 · r = 5",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 4
+        },
+        "locals": {
+          "m": 4,
+          "r": 5
+        }
+      },
+      "name": "m",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 1 · a[4] = 5 · left = [1, 2, 3, 4] · right = [5]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "m": 4
+        },
+        "locals": {
+          "left": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "right": [
+            5
+          ]
+        }
+      },
+      "name": "left",
+      "value": "[1, 2, 3, 4]"
+    },
+    {
+      "description": "i = 0 · j = 0 · count = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 0,
+          "j": 0,
+          "count": 3
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · k = 0 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "k": 0,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "i": 0,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 1 · count = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 0
+        },
+        "locals": {
+          "i": 1,
+          "count": 3
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · k = 1 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "k": 1,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "i": 1,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · i = 2 · count = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "i": 2,
+          "count": 3
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · k = 2 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "k": 2,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · i = 2 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "i": 2,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · i = 3 · count = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "i": 3,
+          "count": 3
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 4 · k = 3 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "k": 3,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 4 · i = 3 · j = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "i": 3,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 4 · i = 4 · count = 3",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "i": 4,
+          "count": 3
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 5 · k = 4 · count = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 4
+        },
+        "locals": {
+          "k": 4,
+          "count": 3
+        }
+      },
+      "name": "k",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 5 · i = 4 · j = 0",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 4
+        },
+        "locals": {
+          "i": 4,
+          "j": 0
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 5 · count = 3 · i = 4 · left = [1, 2, 3, 4]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 4
+        },
+        "locals": {
+          "count": 3,
+          "i": 4,
+          "left": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "name": "count",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 5 · j = 1 · count = 3",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {
+          "k": 4
+        },
+        "locals": {
+          "j": 1,
+          "count": 3
+        }
+      },
+      "name": "j",
+      "value": 1
+    },
+    {
+      "description": "inversions returns 3.",
+      "line": 18,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 3
+    }
+  ]
+}

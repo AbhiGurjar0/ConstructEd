@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import LessonHeader from "@/components/nav/LessonHeader";
 import { useEffect, useState } from "react";
 import SimulateSceneView from "@/components/player/SimulateSceneView";
-import { chapterFocus, chapterStep } from "@/lib/lesson/explain";
+import { chapterDestination, chapterFocus } from "@/lib/lesson/explain";
 import type { Lesson } from "@/lib/lesson/schema";
 import { usePlayerStore } from "@/store/player";
 
@@ -22,36 +23,34 @@ export default function ExplainPlayer({ lesson }: { lesson: Lesson }) {
   const totalChapters = lesson.chapters.length;
   const safeIndex = Math.min(chapterIndex, totalChapters - 1);
   const chapter = lesson.chapters[safeIndex];
-  const step = chapterStep(safeIndex, totalChapters, lesson.trace.length);
+  const [step, setStep] = useState(0);
+  const target = chapterDestination(lesson, safeIndex);
+
+  // Play intermediate events when moving forward so a chapter change cannot
+  // skip the base case or the arrival of someone in the queue.
+  function openChapter(index: number) {
+    const destination = chapterDestination(lesson, index);
+    setChapterIndex(index);
+    setStep(current => Math.min(current + 1, destination));
+  }
+
+  useEffect(() => {
+    if (step >= target) return;
+    const timer = window.setTimeout(() => setStep(step + 1), 1450);
+    return () => window.clearTimeout(timer);
+  }, [step, target]);
+
   const focus = chapterFocus(chapter.focusComponent);
   const atFirst = safeIndex <= 0;
   const atLast = safeIndex >= totalChapters - 1;
 
   return (
     <main className="simulate">
-      <header className="sim-header">
-        <Link href="/" className="back-link">
-          ← Concept3D
-        </Link>
-        <div className="sim-heading">
-          <h1>{lesson.title}</h1>
-          <p>Explain · {totalChapters} chapters</p>
-        </div>
-        <nav className="header-links" aria-label="Lesson pages">
-          <Link
-            href={`/simulate/${lesson.topic}`}
-            className="btn btn-primary btn-small btn-link"
-          >
-            Simulate an example →
-          </Link>
-          <Link href={`/practice/${lesson.topic}`} className="btn btn-small btn-link">
-            Practice
-          </Link>
-        </nav>
-        <span className={`status-badge status-${lesson.reviewStatus}`}>
-          {lesson.reviewStatus}
-        </span>
-      </header>
+      <LessonHeader
+        lesson={lesson}
+        current="Explain"
+        detail={`${totalChapters} chapters`}
+      />
 
       <div className="sim-body">
         <section className="sim-stage" aria-label="3D explanation">
@@ -70,6 +69,11 @@ export default function ExplainPlayer({ lesson }: { lesson: Lesson }) {
             <p className="now-text">{chapter.text}</p>
           </section>
 
+          <section className="panel-card" aria-live="polite">
+            <h2>Step {step + 1} of {lesson.trace.length}</h2>
+            <p className="now-text">{lesson.trace[step].description}</p>
+          </section>
+
           <nav className="panel-card chapter-list" aria-label="Chapters">
             <h2>Chapters</h2>
             <ol>
@@ -81,7 +85,7 @@ export default function ExplainPlayer({ lesson }: { lesson: Lesson }) {
                       index === safeIndex ? "chapter-button active" : "chapter-button"
                     }
                     aria-current={index === safeIndex ? "step" : undefined}
-                    onClick={() => setChapterIndex(index)}
+                    onClick={() => openChapter(index)}
                   >
                     <span className="chapter-number">{index + 1}</span>
                     <span>{item.title}</span>
@@ -95,7 +99,7 @@ export default function ExplainPlayer({ lesson }: { lesson: Lesson }) {
             <button
               type="button"
               className="btn"
-              onClick={() => setChapterIndex(Math.max(0, safeIndex - 1))}
+              onClick={() => openChapter(Math.max(0, safeIndex - 1))}
               disabled={atFirst}
             >
               Previous chapter
@@ -103,7 +107,7 @@ export default function ExplainPlayer({ lesson }: { lesson: Lesson }) {
             <button
               type="button"
               className="btn"
-              onClick={() => setChapterIndex(Math.min(totalChapters - 1, safeIndex + 1))}
+              onClick={() => openChapter(Math.min(totalChapters - 1, safeIndex + 1))}
               disabled={atLast}
             >
               Next chapter

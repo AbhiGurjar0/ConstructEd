@@ -27,7 +27,7 @@ export default function AskPanel({ topic, stepIndex, pick, label }: Props) {
       const response = await fetch("/api/ai/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topic, stepIndex, pick, question: trimmed }),
+        body: JSON.stringify({ topic, stepIndex, walkthrough: true, pick, question: trimmed }),
       });
       let data: { source?: unknown; answer?: unknown; error?: unknown } = {};
       try {

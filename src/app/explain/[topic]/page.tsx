@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
+import { getPageLesson, lessonMetadata } from "@/lib/metadata";
 import ExplainPlayer from "@/components/explain/ExplainPlayer";
-import { listLessonTopics, loadLesson } from "@/lib/lesson/load";
+import { listLessonTopics } from "@/lib/lesson/load";
 
 type PageProps = {
   params: Promise<{ topic: string }>;
@@ -13,9 +13,12 @@ export function generateStaticParams() {
   return listLessonTopics().map((topic) => ({ topic }));
 }
 
+export async function generateMetadata({ params }: PageProps) {
+  return lessonMetadata((await params).topic, "Explain");
+}
+
 export default async function ExplainPage({ params }: PageProps) {
   const { topic } = await params;
-  const result = loadLesson(topic);
-  if (!result.ok) notFound();
-  return <ExplainPlayer key={result.lesson.topic} lesson={result.lesson} />;
+  const lesson = getPageLesson(topic);
+  return <ExplainPlayer key={lesson.topic} lesson={lesson} />;
 }

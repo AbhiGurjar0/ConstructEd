@@ -1,0 +1,1254 @@
+{
+  "version": "1",
+  "topic": "manacher",
+  "title": "Manacher’s odd palindrome radii",
+  "summary": "Find the radius of the longest odd-length palindrome centered on each digit, counting the center itself.",
+  "keywords": [
+    "manacher algorithm",
+    "manachers algorithm",
+    "palindrome radii",
+    "longest odd palindrome"
+  ],
+  "category": "string-algorithms",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Find the radius of the longest odd-length palindrome centered on each digit, counting the center itself. Start with [1, 2, 1, 3, 1, 2, 1]."
+    },
+    {
+      "title": "How it works",
+      "text": "Track the palindrome with the farthest right edge. A center inside it has a mirror across its midpoint. Copy the mirrored radius up to the edge, then expand in both directions while the digits agree."
+    },
+    {
+      "title": "Time and space",
+      "text": "Reusing the mirror avoids repeating comparisons inside the known range. The right edge only advances, giving O(n) time and O(n) space. For radius k the full length is 2k − 1."
+    },
+    {
+      "title": "Check the result",
+      "text": "manacher returns [1, 2, 1, 4, 1, 2, 1]. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function manacher(a) {",
+    "  const radius = Array(a.length).fill(0);",
+    "  let l = 0, r = -1;",
+    "  for (let i = 0; i < a.length; i++) {",
+    "    let k = i > r ? 1 : Math.min(radius[l + r - i], r - i + 1);",
+    "    while (i >= k && i + k < a.length && a[i - k] === a[i + k]) {",
+    "      k++;",
+    "    }",
+    "    radius[i] = k;",
+    "    if (i + k - 1 > r) {",
+    "      l = i - k + 1; r = i + k - 1;",
+    "    }",
+    "  }",
+    "  return radius;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Find the radius of the longest odd-length palindrome centered on each digit, counting the center itself.",
+    "Reserve space for one radius per center.",
+    "Start with no known palindrome and an inclusive right edge.",
+    "Move the center from left to right.",
+    "Start with the center alone or the safe part of its mirrored radius.",
+    "Expand only if both outside digits exist and agree.",
+    "A matching pair adds one to the radius.",
+    "Stop at a boundary or mismatch.",
+    "Save the largest verified radius for this center.",
+    "Check whether this palindrome reaches a new rightmost position.",
+    "Store its first and last positions for mirror lookups.",
+    "Keep the best known interval.",
+    "Each center is complete.",
+    "Return the array of odd palindrome radii.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      2,
+      1
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "mirror",
+    "array": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      2,
+      1
+    ],
+    "questions": [
+      {
+        "index": 3,
+        "prompt": "Which center spans the entire sequence?",
+        "explanation": "The center 3 has three equal pairs around it."
+      },
+      {
+        "index": 1,
+        "prompt": "Which center first reaches radius two?",
+        "explanation": "The 2 at index 1 has matching neighbors."
+      },
+      {
+        "index": 5,
+        "prompt": "Which position mirrors index 1 around the full palindrome’s center?",
+        "explanation": "Positions 1 and 5 are equally far from index 3."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function manacher. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "manacher",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [1, 2, 1, 3, 1, 2, 1]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[1, 2, 1, 3, 1, 2, 1]"
+    },
+    {
+      "description": "radius = [0, 0, 0, 0, 0, 0, 0]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {},
+        "locals": {
+          "radius": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "radius",
+      "value": "[0, 0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "l = 0 · r = -1",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 0,
+          "r": -1
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · radius = [0, 0, 0, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "radius": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · k = 1 · l = 0 · r = -1",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": -1
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 1 · radius = [1, 0, 0, 0, 0, 0, 0] · k = 1",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "radius": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "k": 1
+        }
+      },
+      "name": "radius",
+      "value": "[1, 0, 0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "a[0] = 1 · i = 0 · k = 1",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "k": 1
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 1 · l = 0 · r = 0 · radius = [1, 0, 0, 0, 0, 0, 0]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 0
+        },
+        "locals": {
+          "l": 0,
+          "r": 0,
+          "radius": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · radius = [1, 0, 0, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "radius": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · k = 1 · l = 0 · r = 0",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": 0
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 1 · a[2] = 1 · k = 1 · i = 1",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "left": 0,
+          "right": 2
+        },
+        "locals": {
+          "k": 1,
+          "i": 1
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · k = 2 · i = 1",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "k": 2,
+          "i": 1
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 2 · radius = [1, 2, 0, 0, 0, 0, 0] · k = 2",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "k": 2
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · k = 2",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "k": 2
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 1 · a[2] = 1 · l = 0 · r = 2 · radius = [1, 2, 0, 0, 0, 0, 0]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 2
+        },
+        "locals": {
+          "l": 0,
+          "r": 2,
+          "radius": [
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 1 · i = 2 · radius = [1, 2, 0, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "radius": [
+            1,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 1 · k = 1 · l = 0 · r = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": 2
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · radius = [1, 2, 1, 0, 0, 0, 0] · k = 1",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "k": 1
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 1, 0, 0, 0, 0]"
+    },
+    {
+      "description": "a[3] = 3 · i = 3 · radius = [1, 2, 1, 0, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "radius": [
+            1,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 3 · k = 1 · l = 0 · r = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": 2
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 1 · a[4] = 1 · k = 1 · i = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "left": 2,
+          "right": 4
+        },
+        "locals": {
+          "k": 1,
+          "i": 3
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 3 · k = 2 · i = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "k": 2,
+          "i": 3
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[1] = 2 · a[5] = 2 · k = 2 · i = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "left": 1,
+          "right": 5
+        },
+        "locals": {
+          "k": 2,
+          "i": 3
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 3 · k = 3 · i = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "k": 3,
+          "i": 3
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 1 · a[6] = 1 · k = 3 · i = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "left": 0,
+          "right": 6
+        },
+        "locals": {
+          "k": 3,
+          "i": 3
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 3 · k = 4 · i = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "k": 4,
+          "i": 3
+        }
+      },
+      "name": "k",
+      "value": 4
+    },
+    {
+      "description": "a[3] = 3 · radius = [1, 2, 1, 4, 0, 0, 0] · k = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            0,
+            0,
+            0
+          ],
+          "k": 4
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 1, 4, 0, 0, 0]"
+    },
+    {
+      "description": "a[3] = 3 · i = 3 · k = 4",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "k": 4
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 1 · a[6] = 1 · l = 0 · r = 6 · radius = [1, 2, 1, 4, 0, 0, 0]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 6
+        },
+        "locals": {
+          "l": 0,
+          "r": 6,
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[4] = 1 · i = 4 · radius = [1, 2, 1, 4, 0, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 1 · k = 1 · l = 0 · r = 6",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": 6
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[4] = 1 · radius = [1, 2, 1, 4, 1, 0, 0] · k = 1",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            0,
+            0
+          ],
+          "k": 1
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 1, 4, 1, 0, 0]"
+    },
+    {
+      "description": "a[5] = 2 · i = 5 · radius = [1, 2, 1, 4, 1, 0, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5,
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 2 · k = 2 · l = 0 · r = 6",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "k": 2,
+          "l": 0,
+          "r": 6
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[5] = 2 · radius = [1, 2, 1, 4, 1, 2, 0] · k = 2",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            2,
+            0
+          ],
+          "k": 2
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 1, 4, 1, 2, 0]"
+    },
+    {
+      "description": "a[6] = 1 · i = 6 · radius = [1, 2, 1, 4, 1, 2, 0]",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 6
+        },
+        "locals": {
+          "i": 6,
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "name": "i",
+      "value": 6
+    },
+    {
+      "description": "a[6] = 1 · k = 1 · l = 0 · r = 6",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 6
+        },
+        "locals": {
+          "k": 1,
+          "l": 0,
+          "r": 6
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[6] = 1 · radius = [1, 2, 1, 4, 1, 2, 1] · k = 1",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {
+          "i": 6
+        },
+        "locals": {
+          "radius": [
+            1,
+            2,
+            1,
+            4,
+            1,
+            2,
+            1
+          ],
+          "k": 1
+        }
+      },
+      "name": "radius",
+      "value": "[1, 2, 1, 4, 1, 2, 1]"
+    },
+    {
+      "description": "manacher returns [1, 2, 1, 4, 1, 2, 1].",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": "[1, 2, 1, 4, 1, 2, 1]"
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+{
+  "version": "1",
+  "topic": "quickselect",
+  "title": "Quickselect for the median",
+  "summary": "Find the lower median by partitioning the array and following just one side.",
+  "keywords": [
+    "quick select",
+    "quickselect",
+    "kth smallest",
+    "median selection"
+  ],
+  "category": "sorting-and-selection",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Find the lower median by partitioning the array and following just one side. Start with [7, 1, 5, 2, 4]."
+    },
+    {
+      "title": "How it works",
+      "text": "Use the last value as a pivot. Pack smaller numbers into a left region. Placing the pivot after that region fixes its rank. Continue on the side containing the middle rank and ignore the other side."
+    },
+    {
+      "title": "Time and space",
+      "text": "Typical work is O(n) with balanced partitions. This last-element pivot can take O(n²) on sorted data. The in-place partition uses constant extra memory."
+    },
+    {
+      "title": "Check the result",
+      "text": "quickselect returns 4. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function quickselect(a) {",
+    "  const target = Math.floor((a.length - 1) / 2);",
+    "  let l = 0, r = a.length - 1;",
+    "  while (l < r) {",
+    "    const pivot = a[r];",
+    "    let p = l;",
+    "    for (let i = l; i < r; i++) {",
+    "      if (a[i] < pivot) {",
+    "        [a[p], a[i]] = [a[i], a[p]];",
+    "        p++;",
+    "      }",
+    "    }",
+    "    [a[p], a[r]] = [a[r], a[p]];",
+    "    if (p === target) break;",
+    "    if (p < target) l = p + 1; else r = p - 1;",
+    "  }",
+    "  return a[target];",
+    "}"
+  ],
+  "lineExplanations": [
+    "Find the lower median by partitioning the array and following just one side.",
+    "Pick the lower middle rank when the length is even.",
+    "Begin with the full range.",
+    "Partition until the target sits in a one-cell range.",
+    "Reserve the rightmost value as the pivot.",
+    "Position p is the first free slot for smaller values.",
+    "Scan everything before the pivot.",
+    "Only smaller items join the left region.",
+    "Exchange the smaller value with the first free slot.",
+    "Extend the packed region by one.",
+    "Larger or equal values stay on the other side.",
+    "All values have been compared with the pivot.",
+    "Put the pivot in its final rank.",
+    "Stop once the pivot is the desired value.",
+    "Continue on the only side that can contain the target rank.",
+    "The target position is settled.",
+    "Read the lower median.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      7,
+      1,
+      5,
+      2,
+      4
+    ],
+    "items": {
+      "minLength": 1,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "partition",
+    "array": [
+      7,
+      1,
+      5,
+      2,
+      4
+    ],
+    "questions": [
+      {
+        "index": 4,
+        "prompt": "Which cell supplies the first pivot?",
+        "explanation": "The pivot is the final value, 4."
+      },
+      {
+        "index": 1,
+        "prompt": "Which cell first passes the smaller-than-pivot test?",
+        "explanation": "7 fails and 1 succeeds."
+      },
+      {
+        "index": 2,
+        "prompt": "Which position should the median occupy after sorting five values?",
+        "explanation": "Two values lie on each side of index 2."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function quickselect. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "quickselect",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [7, 1, 5, 2, 4]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[7, 1, 5, 2, 4]"
+    },
+    {
+      "description": "a[2] = 5 · target = 2",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "target": 2
+        },
+        "locals": {
+          "target": 2
+        }
+      },
+      "name": "target",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 7 · a[4] = 4 · l = 0 · r = 4",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · a[4] = 4 · l = 0 · r = 4 · target = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4,
+          "target": 2
+        }
+      },
+      "name": "target",
+      "value": 2
+    },
+    {
+      "description": "a[4] = 4 · pivot = 4 · target = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "r": 4
+        },
+        "locals": {
+          "pivot": 4,
+          "target": 2
+        }
+      },
+      "name": "pivot",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 7 · p = 0 · pivot = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "p": 0
+        },
+        "locals": {
+          "p": 0,
+          "pivot": 4
+        }
+      },
+      "name": "p",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · i = 0 · p = 0 · pivot = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 0,
+          "p": 0
+        },
+        "locals": {
+          "i": 0,
+          "p": 0,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 1 · a[0] = 7 · i = 1 · p = 0 · pivot = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1,
+          "p": 0
+        },
+        "locals": {
+          "i": 1,
+          "p": 0,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 1 · i = 1 · pivot = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          1,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "The array becomes [1, 7, 5, 2, 4].",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          7,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "p": 0,
+          "i": 1
+        },
+        "locals": {
+          "p": 0,
+          "i": 1
+        }
+      },
+      "name": "a",
+      "value": "[1, 7, 5, 2, 4]"
+    },
+    {
+      "description": "a[1] = 7 · p = 1 · pivot = 4",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          7,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "p": 1
+        },
+        "locals": {
+          "p": 1,
+          "pivot": 4
+        }
+      },
+      "name": "p",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 5 · a[1] = 7 · i = 2 · p = 1 · pivot = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          7,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 2,
+          "p": 1
+        },
+        "locals": {
+          "i": 2,
+          "p": 1,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 2 · a[1] = 7 · i = 3 · p = 1 · pivot = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          7,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3,
+          "p": 1
+        },
+        "locals": {
+          "i": 3,
+          "p": 1,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 2 · i = 3 · pivot = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          7,
+          5,
+          2,
+          4
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "pivot": 4
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "The array becomes [1, 2, 5, 7, 4].",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          5,
+          7,
+          4
+        ],
+        "pointers": {
+          "p": 1,
+          "i": 3
+        },
+        "locals": {
+          "p": 1,
+          "i": 3
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 5, 7, 4]"
+    },
+    {
+      "description": "a[2] = 5 · p = 2 · pivot = 4",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          5,
+          7,
+          4
+        ],
+        "pointers": {
+          "p": 2
+        },
+        "locals": {
+          "p": 2,
+          "pivot": 4
+        }
+      },
+      "name": "p",
+      "value": 2
+    },
+    {
+      "description": "The array becomes [1, 2, 4, 7, 5].",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          4,
+          7,
+          5
+        ],
+        "pointers": {
+          "p": 2,
+          "r": 4
+        },
+        "locals": {
+          "p": 2,
+          "target": 2
+        }
+      },
+      "name": "a",
+      "value": "[1, 2, 4, 7, 5]"
+    },
+    {
+      "description": "quickselect returns 4.",
+      "line": 17,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          1,
+          2,
+          4,
+          7,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 4
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AskPickSchema, answerAboutMoment } from "@/lib/ai/ask";
 import { callLlmJson, readLlmEnv, type LessonLlm } from "@/lib/ai/llm";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
+import { buildWalkthrough } from "@/lib/player/walkthrough";
 import { loadLesson } from "@/lib/lesson/load";
 
 function clientKey(request: Request): string {
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
   let body: {
     topic?: unknown;
     stepIndex?: unknown;
+    walkthrough?: unknown;
     pick?: unknown;
     question?: unknown;
   };
@@ -53,7 +55,8 @@ export async function POST(request: Request) {
   if (!loaded.ok) return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
   const lesson = loaded.lesson;
 
-  if (body.stepIndex < 0 || body.stepIndex >= lesson.trace.length) {
+  const timeline = body.walkthrough === true ? buildWalkthrough(lesson) : undefined;
+  if (body.stepIndex < 0 || body.stepIndex >= (timeline ?? lesson.trace).length) {
     return NextResponse.json({ error: "Step is out of range." }, { status: 400 });
   }
 
@@ -71,6 +74,7 @@ export async function POST(request: Request) {
     parsedPick.data,
     question,
     llmFromEnv(),
+    timeline,
   );
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
   return NextResponse.json(result.result);

@@ -1,0 +1,1486 @@
+{
+  "version": "1",
+  "topic": "matrix-chain-multiplication",
+  "title": "Matrix chain multiplication",
+  "summary": "Minimize the number of scalar multiplications needed to multiply a chain of compatible matrices.",
+  "keywords": [
+    "matrix chain",
+    "mcm",
+    "matrix multiplication"
+  ],
+  "category": "dynamic-programming",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Minimize the number of scalar multiplications needed to multiply a chain of compatible matrices. Start with [4, 2, 3, 1, 5]."
+    },
+    {
+      "title": "How it works",
+      "text": "Consecutive dimensions describe each matrix. A chain from dimension l to r produces an a[l] by a[r] matrix. Try each internal dimension k as the final split and pay for the two smaller chains plus the final product."
+    },
+    {
+      "title": "Time and space",
+      "text": "Testing O(n) splits for O(n²) intervals costs O(n³) time and O(n²) space. The order of the matrices stays fixed. Only the grouping changes."
+    },
+    {
+      "title": "Check the result",
+      "text": "matrixChain returns 34. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function matrixChain(a) {",
+    "  const n = a.length;",
+    "  const dp = Array.from({length: n}, () => Array(n).fill(0));",
+    "  for (let width = 2; width < n; width++) {",
+    "    for (let l = 0; l + width < n; l++) {",
+    "      const r = l + width;",
+    "      dp[l][r] = Number.MAX_SAFE_INTEGER;",
+    "      for (let k = l + 1; k < r; k++) {",
+    "        const cost = dp[l][k] + dp[k][r] + a[l] * a[k] * a[r];",
+    "        dp[l][r] = Math.min(dp[l][r], cost);",
+    "      }",
+    "    }",
+    "  }",
+    "  return dp[0][n - 1];",
+    "}"
+  ],
+  "lineExplanations": [
+    "Minimize the number of scalar multiplications needed to multiply a chain of compatible matrices.",
+    "There is one more dimension than there are matrices.",
+    "A single matrix costs zero because there is nothing to multiply.",
+    "Begin with two matrices and build longer products.",
+    "Choose the first dimension of this chain.",
+    "The final dimension fixes the number of output columns.",
+    "Start with an unlimited cost so the first real choice wins.",
+    "Try every split between these endpoints.",
+    "Pay for the two smaller products and their final multiplication.",
+    "Save the cheaper grouping at column r.",
+    "All final splits have been considered.",
+    "This chain length is complete.",
+    "The entire chain now has a cost.",
+    "Read the cheapest complete product.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      4,
+      2,
+      3,
+      1,
+      5
+    ],
+    "items": {
+      "minLength": 3,
+      "min": 1,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "matrix",
+    "array": [
+      4,
+      2,
+      3,
+      1,
+      5
+    ],
+    "questions": [
+      {
+        "index": 0,
+        "prompt": "Which dimension gives the row count of the first matrix?",
+        "explanation": "The first matrix is 4 by 2."
+      },
+      {
+        "index": 1,
+        "prompt": "Which dimension joins the first two matrices?",
+        "explanation": "The shared dimension is 2."
+      },
+      {
+        "index": 3,
+        "prompt": "Which internal dimension is the cheapest final split for the full chain?",
+        "explanation": "Splitting at 1 costs 14 + 4 × 1 × 5 = 34."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function matrixChain. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "matrixChain",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [4, 2, 3, 1, 5]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[4, 2, 3, 1, 5]"
+    },
+    {
+      "description": "n = 5",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "n": 5
+        }
+      },
+      "name": "n",
+      "value": 5
+    },
+    {
+      "description": "row = [0, 0, 0, 0, 0]",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "row": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "width = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 2
+        }
+      },
+      "name": "width",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 4 · l = 0 · width = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 2
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 4 · a[2] = 3 · l = 0 · r = 2",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 2
+        },
+        "locals": {
+          "l": 0,
+          "r": 2
+        }
+      },
+      "name": "r",
+      "value": 2
+    },
+    {
+      "description": "a[0] = 4 · a[2] = 3 · l = 0 · r = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 2
+        },
+        "locals": {
+          "l": 0,
+          "r": 2
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · l = 0 · k = 1 · r = 2",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "l": 0,
+          "k": 1,
+          "r": 2
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · cost = 24 · l = 0 · k = 1 · r = 2",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "cost": 24,
+          "l": 0,
+          "k": 1,
+          "r": 2
+        }
+      },
+      "name": "cost",
+      "value": 24
+    },
+    {
+      "description": "a[1] = 2 · row = [0, 0, 24, 0, 0] · r = 2 · cost = 24",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            0,
+            0
+          ],
+          "r": 2,
+          "cost": 24
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 0, 0]"
+    },
+    {
+      "description": "a[1] = 2 · l = 1 · width = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "l": 1,
+          "width": 2
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · a[3] = 1 · l = 1 · r = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 3
+        },
+        "locals": {
+          "l": 1,
+          "r": 3
+        }
+      },
+      "name": "r",
+      "value": 3
+    },
+    {
+      "description": "a[1] = 2 · a[3] = 1 · l = 1 · r = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 3
+        },
+        "locals": {
+          "l": 1,
+          "r": 3
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 3 · l = 1 · k = 2 · r = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "l": 1,
+          "k": 2,
+          "r": 3
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · cost = 6 · l = 1 · k = 2 · r = 3",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "cost": 6,
+          "l": 1,
+          "k": 2,
+          "r": 3
+        }
+      },
+      "name": "cost",
+      "value": 6
+    },
+    {
+      "description": "a[2] = 3 · row = [0, 0, 0, 6, 0] · r = 3 · cost = 6",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            0,
+            6,
+            0
+          ],
+          "r": 3,
+          "cost": 6
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 0, 6, 0]"
+    },
+    {
+      "description": "a[2] = 3 · l = 2 · width = 2",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 2
+        },
+        "locals": {
+          "l": 2,
+          "width": 2
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · a[4] = 5 · l = 2 · r = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 4
+        },
+        "locals": {
+          "l": 2,
+          "r": 4
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[2] = 3 · a[4] = 5 · l = 2 · r = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 2,
+          "r": 4
+        },
+        "locals": {
+          "l": 2,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 1 · l = 2 · k = 3 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "l": 2,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "k",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · cost = 15 · l = 2 · k = 3 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "cost": 15,
+          "l": 2,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 15
+    },
+    {
+      "description": "a[3] = 1 · row = [0, 0, 0, 0, 15] · r = 4 · cost = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            0,
+            0,
+            15
+          ],
+          "r": 4,
+          "cost": 15
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 0, 0, 15]"
+    },
+    {
+      "description": "width = 3",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 3
+        }
+      },
+      "name": "width",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 4 · l = 0 · width = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 3
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 4 · a[3] = 1 · l = 0 · r = 3",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 3
+        },
+        "locals": {
+          "l": 0,
+          "r": 3
+        }
+      },
+      "name": "r",
+      "value": 3
+    },
+    {
+      "description": "a[0] = 4 · a[3] = 1 · l = 0 · r = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 3
+        },
+        "locals": {
+          "l": 0,
+          "r": 3
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · l = 0 · k = 1 · r = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "l": 0,
+          "k": 1,
+          "r": 3
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · cost = 14 · l = 0 · k = 1 · r = 3",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "cost": 14,
+          "l": 0,
+          "k": 1,
+          "r": 3
+        }
+      },
+      "name": "cost",
+      "value": 14
+    },
+    {
+      "description": "a[1] = 2 · row = [0, 0, 24, 14, 0] · r = 3 · cost = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            14,
+            0
+          ],
+          "r": 3,
+          "cost": 14
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 14, 0]"
+    },
+    {
+      "description": "a[2] = 3 · l = 0 · k = 2 · r = 3",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "l": 0,
+          "k": 2,
+          "r": 3
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 3 · cost = 36 · l = 0 · k = 2 · r = 3",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "cost": 36,
+          "l": 0,
+          "k": 2,
+          "r": 3
+        }
+      },
+      "name": "cost",
+      "value": 36
+    },
+    {
+      "description": "a[2] = 3 · row = [0, 0, 24, 14, 0] · r = 3 · cost = 36",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            14,
+            0
+          ],
+          "r": 3,
+          "cost": 36
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 14, 0]"
+    },
+    {
+      "description": "a[1] = 2 · l = 1 · width = 3",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1
+        },
+        "locals": {
+          "l": 1,
+          "width": 3
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · a[4] = 5 · l = 1 · r = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 4
+        },
+        "locals": {
+          "l": 1,
+          "r": 4
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[1] = 2 · a[4] = 5 · l = 1 · r = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 1,
+          "r": 4
+        },
+        "locals": {
+          "l": 1,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[2] = 3 · l = 1 · k = 2 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "l": 1,
+          "k": 2,
+          "r": 4
+        }
+      },
+      "name": "k",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 3 · cost = 45 · l = 1 · k = 2 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "cost": 45,
+          "l": 1,
+          "k": 2,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 45
+    },
+    {
+      "description": "a[2] = 3 · row = [0, 0, 0, 6, 45] · r = 4 · cost = 45",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            0,
+            6,
+            45
+          ],
+          "r": 4,
+          "cost": 45
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 0, 6, 45]"
+    },
+    {
+      "description": "a[3] = 1 · l = 1 · k = 3 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "l": 1,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 1
+    },
+    {
+      "description": "a[3] = 1 · cost = 16 · l = 1 · k = 3 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "cost": 16,
+          "l": 1,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 16
+    },
+    {
+      "description": "a[3] = 1 · row = [0, 0, 0, 6, 16] · r = 4 · cost = 16",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            0,
+            6,
+            16
+          ],
+          "r": 4,
+          "cost": 16
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 0, 6, 16]"
+    },
+    {
+      "description": "width = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {
+          "width": 4
+        }
+      },
+      "name": "width",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 4 · l = 0 · width = 4",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0
+        },
+        "locals": {
+          "l": 0,
+          "width": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 4 · a[4] = 5 · l = 0 · r = 4",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4
+        }
+      },
+      "name": "r",
+      "value": 4
+    },
+    {
+      "description": "a[0] = 4 · a[4] = 5 · l = 0 · r = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "l": 0,
+          "r": 4
+        },
+        "locals": {
+          "l": 0,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[1] = 2 · l = 0 · k = 1 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "l": 0,
+          "k": 1,
+          "r": 4
+        }
+      },
+      "name": "k",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · cost = 56 · l = 0 · k = 1 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "cost": 56,
+          "l": 0,
+          "k": 1,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 56
+    },
+    {
+      "description": "a[1] = 2 · row = [0, 0, 24, 14, 56] · r = 4 · cost = 56",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 1
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            14,
+            56
+          ],
+          "r": 4,
+          "cost": 56
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 14, 56]"
+    },
+    {
+      "description": "a[2] = 3 · l = 0 · k = 2 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "l": 0,
+          "k": 2,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[2] = 3 · cost = 99 · l = 0 · k = 2 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "cost": 99,
+          "l": 0,
+          "k": 2,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 99
+    },
+    {
+      "description": "a[2] = 3 · row = [0, 0, 24, 14, 56] · r = 4 · cost = 99",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 2
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            14,
+            56
+          ],
+          "r": 4,
+          "cost": 99
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 14, 56]"
+    },
+    {
+      "description": "a[3] = 1 · l = 0 · k = 3 · r = 4",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "l": 0,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "l",
+      "value": 0
+    },
+    {
+      "description": "a[3] = 1 · cost = 34 · l = 0 · k = 3 · r = 4",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "cost": 34,
+          "l": 0,
+          "k": 3,
+          "r": 4
+        }
+      },
+      "name": "cost",
+      "value": 34
+    },
+    {
+      "description": "a[3] = 1 · row = [0, 0, 24, 14, 34] · r = 4 · cost = 34",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {
+          "k": 3
+        },
+        "locals": {
+          "row": [
+            0,
+            0,
+            24,
+            14,
+            34
+          ],
+          "r": 4,
+          "cost": 34
+        }
+      },
+      "name": "row",
+      "value": "[0, 0, 24, 14, 34]"
+    },
+    {
+      "description": "matrixChain returns 34.",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          4,
+          2,
+          3,
+          1,
+          5
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 34
+    }
+  ]
+}

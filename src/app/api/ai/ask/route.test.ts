@@ -61,6 +61,15 @@ describe("POST /api/ai/ask", () => {
     expect(result.json.answer).toContain("fact(2) is called.");
   });
 
+  it("uses the visible step number and line when following a walkthrough", async () => {
+    const result = await callRoute(
+      { ...valid, walkthrough: true, stepIndex: 5 },
+      "198.51.100.9",
+    );
+    expect(result.json.answer).toContain("started at step 5 by fact(3)");
+    expect(result.json.answer).toContain("Here n is 2");
+  });
+
   it("returns 400 when the selected item is not on screen", async () => {
     const result = await callRoute(
       { ...valid, stepIndex: 0, pick: { kind: "call", id: 3 } },

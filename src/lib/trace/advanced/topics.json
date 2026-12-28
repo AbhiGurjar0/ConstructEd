@@ -1,0 +1,776 @@
+[
+  {
+    "topic": "largest-rectangle",
+    "view": "histogram",
+    "category": "stacks-and-queues",
+    "title": "Largest rectangle in a histogram",
+    "keywords": [
+      "histogram",
+      "largest rectangle in histogram",
+      "monotonic stack"
+    ],
+    "input": [
+      2,
+      1,
+      5,
+      6,
+      2,
+      3
+    ],
+    "summary": "Find the largest rectangle that fits under adjacent bars of unit width.",
+    "idea": "Keep indices in order of increasing height. When a shorter bar arrives, it fixes the right boundary for every taller bar on top. The next remaining index gives the left boundary. A final empty position clears the stack.",
+    "cost": "Each index enters and leaves once. This takes O(n) time and O(n) space. Equal heights may stay together because the earliest one eventually spans the full width.",
+    "questions": [
+      [
+        1,
+        "Which bar first forces a taller bar off the stack?",
+        "Height 1 cuts off the first bar of height 2."
+      ],
+      [
+        3,
+        "Which bar is removed first when the second height 2 arrives?",
+        "The last bar pushed was height 6."
+      ],
+      [
+        2,
+        "Which bar sets the height of the winning rectangle of width two?",
+        "Heights 5 and 6 support a rectangle of height 5 and area 10."
+      ]
+    ]
+  },
+  {
+    "topic": "subarray-minimums",
+    "view": "minimums",
+    "category": "stacks-and-queues",
+    "title": "Sum of subarray minimums",
+    "keywords": [
+      "sum of subarray minimums",
+      "subarray minimums",
+      "monotone stack"
+    ],
+    "input": [
+      3,
+      1,
+      2,
+      4
+    ],
+    "summary": "Add up the smallest value in every contiguous slice without listing all the slices.",
+    "idea": "Group slices by their right endpoint. Keep pairs of minimum value and count in parallel stacks. A new smaller number replaces the minimum of several groups at once. Update the running sum by subtracting their old contributions first.",
+    "cost": "Each group is pushed and popped at most once, so time and space are O(n). Merging equal values prevents double counting.",
+    "questions": [
+      [
+        0,
+        "Which value is the minimum of the first one-cell slice?",
+        "The first slice contains just 3."
+      ],
+      [
+        1,
+        "Which cell replaces the previous minimum on the second turn?",
+        "1 is smaller than 3."
+      ],
+      [
+        2,
+        "For the slice [2, 4], which cell contributes its minimum?",
+        "The slice contributes 2."
+      ]
+    ]
+  },
+  {
+    "topic": "trapping-rain-water",
+    "view": "rain",
+    "category": "stacks-and-queues",
+    "title": "Trapping rain water",
+    "keywords": [
+      "rainwater",
+      "trap rain water",
+      "trapping rainwater",
+      "two pointers"
+    ],
+    "input": [
+      3,
+      0,
+      2,
+      0,
+      4
+    ],
+    "summary": "Measure how much water fits between bars after a storm.",
+    "idea": "Start on both outer walls. The shorter side has a guaranteed boundary on the other side, so its water level is already determined. Carry the highest wall seen from that direction and move inward.",
+    "cost": "Each bar is processed once in O(n) time. Four counters and a total use O(1) extra space. A taller bar becomes the new wall before measuring its depth.",
+    "questions": [
+      [
+        0,
+        "Which of the two outside walls is shorter?",
+        "The left wall is 3 units high and the right is 4."
+      ],
+      [
+        2,
+        "Which interior bar traps exactly one unit?",
+        "Water rises to 3 over the bar of height 2."
+      ],
+      [
+        4,
+        "Which bar is the highest boundary?",
+        "The rightmost bar reaches height 4."
+      ]
+    ]
+  },
+  {
+    "topic": "sliding-window-maximum",
+    "view": "window",
+    "category": "stacks-and-queues",
+    "title": "Sliding window maximum",
+    "keywords": [
+      "sliding window max",
+      "monotonic deque",
+      "window maximum"
+    ],
+    "input": [
+      1,
+      3,
+      -1,
+      -3,
+      5,
+      3,
+      6
+    ],
+    "summary": "Find the largest value in every window of three neighboring numbers.",
+    "idea": "Store candidate positions in a double-ended queue. Expired positions leave at the front. A new larger number knocks smaller candidates off the back since it lasts longer and beats them. The front always gives the maximum.",
+    "cost": "With an O(1) deque each position enters and leaves once. This example uses a fixed width of three, so even shifting the short list costs constant time. Output grows with n.",
+    "questions": [
+      [
+        1,
+        "Which cell wins the first window?",
+        "3 beats 1 and −1."
+      ],
+      [
+        0,
+        "Which cell expires when the first window moves right?",
+        "Position 0 lies outside positions 1 through 3."
+      ],
+      [
+        4,
+        "Which new cell changes the maximum in the third window?",
+        "5 exceeds both −1 and −3."
+      ]
+    ]
+  },
+  {
+    "topic": "shortest-subarray",
+    "view": "shortest",
+    "category": "stacks-and-queues",
+    "title": "Shortest subarray with sum at least 7",
+    "keywords": [
+      "shortest subarray",
+      "prefix sum deque",
+      "shortest sum"
+    ],
+    "input": [
+      2,
+      -1,
+      2,
+      4,
+      3
+    ],
+    "summary": "Find the shortest nonempty slice totaling at least 7, even when some values are negative.",
+    "idea": "The difference of two prefix sums gives a slice total. Keep possible starts in increasing order of prefix sum. A later start with a smaller sum dominates an older one. Remove a qualifying front because waiting longer cannot improve its length.",
+    "cost": "Each prefix enters and leaves the deque once. Advancing a head index avoids copying elements. Time and space are O(n). A missing answer is reported as −1.",
+    "questions": [
+      [
+        1,
+        "Which number makes a running sum decrease?",
+        "Adding −1 takes the prefix from 2 to 1."
+      ],
+      [
+        3,
+        "Where does the first qualifying prefix end?",
+        "2 − 1 + 2 + 4 equals 7."
+      ],
+      [
+        4,
+        "Where does the shortest qualifying slice end?",
+        "The last two values 4 and 3 reach 7 together."
+      ]
+    ]
+  },
+  {
+    "topic": "burst-balloons",
+    "view": "balloons",
+    "category": "dynamic-programming",
+    "title": "Burst balloons",
+    "keywords": [
+      "burst balloons",
+      "interval dp",
+      "balloon coins"
+    ],
+    "input": [
+      3,
+      1,
+      5,
+      8
+    ],
+    "summary": "Choose a bursting order that earns the most coins. Each burst pays the product of the balloon and its two surviving neighbors.",
+    "idea": "Choose the last balloon in a range. Its outer neighbors are then known. The two ranges beside it can be solved independently. Add their best scores and the final product. The invisible outside balloons both have value 1.",
+    "cost": "There are O(n²) ranges and O(n) choices per range, giving O(n³) time and O(n²) space. Start with short ranges so both smaller answers already exist.",
+    "questions": [
+      [
+        1,
+        "Which balloon earns 15 if popped first between 3 and 5?",
+        "3 × 1 × 5 is 15."
+      ],
+      [
+        2,
+        "After removing 1, which balloon lies between 3 and 8?",
+        "The remaining order is 3, 5, 8."
+      ],
+      [
+        3,
+        "Which balloon gives the largest payout if left until the very end?",
+        "The last surviving 8 earns 1 × 8 × 1."
+      ]
+    ]
+  },
+  {
+    "topic": "matrix-chain-multiplication",
+    "view": "matrix",
+    "category": "dynamic-programming",
+    "title": "Matrix chain multiplication",
+    "keywords": [
+      "matrix chain",
+      "mcm",
+      "matrix multiplication"
+    ],
+    "input": [
+      4,
+      2,
+      3,
+      1,
+      5
+    ],
+    "summary": "Minimize the number of scalar multiplications needed to multiply a chain of compatible matrices.",
+    "idea": "Consecutive dimensions describe each matrix. A chain from dimension l to r produces an a[l] by a[r] matrix. Try each internal dimension k as the final split and pay for the two smaller chains plus the final product.",
+    "cost": "Testing O(n) splits for O(n²) intervals costs O(n³) time and O(n²) space. The order of the matrices stays fixed. Only the grouping changes.",
+    "questions": [
+      [
+        0,
+        "Which dimension gives the row count of the first matrix?",
+        "The first matrix is 4 by 2."
+      ],
+      [
+        1,
+        "Which dimension joins the first two matrices?",
+        "The shared dimension is 2."
+      ],
+      [
+        3,
+        "Which internal dimension is the cheapest final split for the full chain?",
+        "Splitting at 1 costs 14 + 4 × 1 × 5 = 34."
+      ]
+    ]
+  },
+  {
+    "topic": "palindrome-partitioning",
+    "view": "palindrome",
+    "category": "dynamic-programming",
+    "title": "Palindrome partitioning II",
+    "keywords": [
+      "minimum palindrome cuts",
+      "palindrome partition",
+      "palindromic partition"
+    ],
+    "input": [
+      1,
+      2,
+      1,
+      3,
+      3
+    ],
+    "summary": "Cut a sequence into the fewest pieces that each read the same forwards and backwards.",
+    "idea": "Treat each number as a symbol. For every end position, test possible starts of the last piece. Equal endpoints enclose a palindrome if the inside was already marked. Combine that piece with the best prefix before it.",
+    "cost": "The palindrome table takes O(n²) time and space. A prefix that is already a palindrome needs zero cuts. One piece always needs one fewer cut than the number of pieces.",
+    "questions": [
+      [
+        1,
+        "Which cell is the center of the first three-symbol palindrome?",
+        "The first three values are 1, 2, 1."
+      ],
+      [
+        2,
+        "After which position should the only cut be made?",
+        "The pieces are [1,2,1] and [3,3]."
+      ],
+      [
+        3,
+        "Where does the last palindromic piece begin?",
+        "The pair of threes starts at index 3."
+      ]
+    ]
+  },
+  {
+    "topic": "optimal-game-strategy",
+    "view": "coins",
+    "category": "dynamic-programming",
+    "title": "Optimal play in the coin row game",
+    "keywords": [
+      "minimax",
+      "predict the winner",
+      "coin game",
+      "optimal game strategy"
+    ],
+    "input": [
+      8,
+      9,
+      3,
+      7
+    ],
+    "summary": "Two players take turns choosing an end coin. Compute the first player’s score advantage under perfect play.",
+    "idea": "Store the advantage of the player about to move. Taking the left coin gives its value minus the opponent’s advantage on the remaining interval. Compare that with taking the right coin. A negative answer means the second player wins.",
+    "cost": "Each interval needs two previous values. Updating left to right preserves the needed entries in one row. This takes O(n²) time and O(n) extra space.",
+    "questions": [
+      [
+        0,
+        "Which end coin looks larger on the first move?",
+        "8 exceeds 7."
+      ],
+      [
+        3,
+        "Which end should the first player actually take to guarantee a win?",
+        "Taking 7 guarantees access to the 9 on the next turn."
+      ],
+      [
+        1,
+        "Which valuable coin can then be secured on the second turn?",
+        "Either opposing move exposes the 9."
+      ]
+    ]
+  },
+  {
+    "topic": "stock-two-transactions",
+    "view": "prices",
+    "category": "dynamic-programming",
+    "title": "Stock trading with two transactions",
+    "keywords": [
+      "stock iii",
+      "two transactions",
+      "buy and sell stock",
+      "stock profit"
+    ],
+    "input": [
+      3,
+      2,
+      6,
+      5,
+      0,
+      3
+    ],
+    "summary": "Maximize profit from at most two purchases and two sales while holding at most one share.",
+    "idea": "Track the best cash balance after the first buy, first sale, second buy and second sale. Buying subtracts today’s price. Selling adds it back. Each state may also choose to wait.",
+    "cost": "Four balances suffice for O(1) extra space and O(n) time. Buying and selling on the same day adds zero profit, so these updates can safely share the current day.",
+    "questions": [
+      [
+        1,
+        "Where should the first purchase happen to benefit from the first peak?",
+        "Buying at 2 before selling at 6 gains 4."
+      ],
+      [
+        2,
+        "Where is the first sale most profitable?",
+        "6 is the first peak."
+      ],
+      [
+        4,
+        "Which day offers the cheapest second purchase?",
+        "The price drops to 0 before recovering to 3."
+      ]
+    ]
+  },
+  {
+    "topic": "longest-increasing-subsequence",
+    "view": "rising",
+    "category": "dynamic-programming",
+    "title": "Longest increasing subsequence",
+    "keywords": [
+      "lis",
+      "patience sorting",
+      "longest increasing subsequence"
+    ],
+    "input": [
+      4,
+      2,
+      5,
+      1,
+      3,
+      6
+    ],
+    "summary": "Find the length of the longest strictly increasing subsequence while allowing skipped positions.",
+    "idea": "Keep the smallest known ending value for each possible length. Binary search for the first ending at least as large as the current value. Replacing it makes future extensions easier. Appending creates a new length.",
+    "cost": "The sorted tails list enables O(n log n) time and O(n) space. The final tails list records best endings that may come from different subsequences.",
+    "questions": [
+      [
+        1,
+        "Which value first improves the length-one ending?",
+        "2 replaces 4."
+      ],
+      [
+        2,
+        "Which value first extends the best length to two?",
+        "5 can follow 2."
+      ],
+      [
+        5,
+        "Which value first makes length three possible?",
+        "6 can follow the earlier 2 and 5."
+      ]
+    ]
+  },
+  {
+    "topic": "fenwick-tree",
+    "view": "fenwick",
+    "category": "range-queries",
+    "title": "Fenwick tree for smaller suffix counts",
+    "keywords": [
+      "fenwick tree",
+      "binary indexed tree",
+      "count smaller after self",
+      "bit tree"
+    ],
+    "input": [
+      5,
+      2,
+      6,
+      1
+    ],
+    "summary": "Count how many strictly smaller numbers occur after each position using a binary indexed tree.",
+    "idea": "Scan from right to left. Store frequency totals in overlapping blocks. Adding one to each value gives a positive tree index. Removing the lowest set bit walks through disjoint blocks, while adding it visits the enclosing blocks.",
+    "cost": "For values from 0 through 9 the tree needs only ten positions. With a value range of size U, each query and update costs O(log U) time. Querying one rank below the current rank excludes equal values.",
+    "questions": [
+      [
+        3,
+        "Which cell is inserted into the tree first?",
+        "The scan starts at the rightmost value 1."
+      ],
+      [
+        2,
+        "Which cell is the first to see a smaller number on its right?",
+        "6 sees the 1 already inserted."
+      ],
+      [
+        0,
+        "Which position has exactly two smaller successors?",
+        "Both 2 and 1 are smaller than 5."
+      ]
+    ]
+  },
+  {
+    "topic": "segment-tree",
+    "view": "segments",
+    "category": "range-queries",
+    "title": "Segment tree range maximum",
+    "keywords": [
+      "segment tree",
+      "range maximum query",
+      "range max"
+    ],
+    "input": [
+      8,
+      3,
+      7,
+      2,
+      6,
+      9
+    ],
+    "summary": "Build a segment tree and find the maximum strictly between the first and last cells.",
+    "idea": "Store the original values as leaves. Each internal node stores the maximum of two children. Query a half-open interval. Take exposed nodes on either edge before moving both bounds up to their parents.",
+    "cost": "Building the tree takes O(n) time and memory. Each range query visits O(log n) levels. The right bound is exclusive, so decrement it before reading its node.",
+    "questions": [
+      [
+        1,
+        "Which cell is the leftmost included leaf?",
+        "The query skips position 0."
+      ],
+      [
+        4,
+        "Which cell is the rightmost included leaf?",
+        "Position 5 is excluded, leaving position 4."
+      ],
+      [
+        2,
+        "Which cell supplies the result?",
+        "The largest of 3, 7, 2 and 6 is 7."
+      ]
+    ]
+  },
+  {
+    "topic": "split-array-largest-sum",
+    "view": "split",
+    "category": "range-queries",
+    "title": "Split array largest sum",
+    "keywords": [
+      "split array",
+      "allocate books",
+      "binary search on answer",
+      "painter partition"
+    ],
+    "input": [
+      7,
+      2,
+      5,
+      1,
+      8
+    ],
+    "summary": "Divide a sequence into two nonempty consecutive groups while minimizing the larger group sum.",
+    "idea": "Search possible limits between the largest item and the total. Fill each group until the next item would exceed the limit. If more than two groups are required, every smaller limit also fails.",
+    "cost": "Nonnegative entries make the greedy feasibility test reliable. A scan takes O(n) time and the limit shrinks by half each round for O(n log(sum + 1)) total time and O(1) extra working space.",
+    "questions": [
+      [
+        4,
+        "Which item sets the lowest possible limit?",
+        "The largest single item, 8, must fit."
+      ],
+      [
+        2,
+        "With a limit of 12, which cell begins the second group?",
+        "7 + 2 fits, but adding 5 would reach 14."
+      ],
+      [
+        1,
+        "After which cell does the earliest optimal split occur?",
+        "Splitting after 2 gives totals 9 and 14. Splitting after 5 also gives a maximum of 14. Choose the earliest optimum."
+      ]
+    ]
+  },
+  {
+    "topic": "heap-sort",
+    "view": "heap",
+    "category": "sorting-and-selection",
+    "title": "Heap sort",
+    "keywords": [
+      "heapsort",
+      "max heap",
+      "heap sort"
+    ],
+    "input": [
+      4,
+      1,
+      3,
+      5,
+      2
+    ],
+    "summary": "Sort values by building a max heap and repeatedly moving its largest item to the end.",
+    "idea": "An array can represent a complete tree. The children of i are 2i + 1 and 2i + 2. Repair a parent by swapping it with its larger child until it dominates both. After building the heap, shrink its active prefix with each extraction.",
+    "cost": "Building the heap costs O(n) time. The extraction phase costs O(n log n) time. Iterative repair uses O(1) extra space. The sorted suffix must stay outside the heap.",
+    "questions": [
+      [
+        1,
+        "Which position is the last parent in a five-cell heap?",
+        "Index 1 has children 3 and 4."
+      ],
+      [
+        3,
+        "Which initial cell must eventually reach the root of the max heap?",
+        "5 is the largest value."
+      ],
+      [
+        4,
+        "Where should the first extracted maximum finish?",
+        "The rightmost cell starts the sorted suffix."
+      ]
+    ]
+  },
+  {
+    "topic": "count-inversions",
+    "view": "merge",
+    "category": "sorting-and-selection",
+    "title": "Counting inversions with merge sort",
+    "keywords": [
+      "inversion count",
+      "count inversions",
+      "merge sort"
+    ],
+    "input": [
+      2,
+      4,
+      1,
+      3,
+      5
+    ],
+    "summary": "Count pairs that are out of order by merging increasingly large sorted runs.",
+    "idea": "When a right-side number wins, every unread number on the left is larger. Count the whole remaining left run at once. Choosing the left on ties keeps equal pairs out of the count.",
+    "cost": "Merging takes O(n) work per level and there are O(log n) levels. Temporary arrays use O(n) extra space. Only pairs crossing the current split are counted on that merge.",
+    "questions": [
+      [
+        2,
+        "Which cell is the smaller member of two inversions?",
+        "1 forms inversions with both 2 and 4."
+      ],
+      [
+        1,
+        "Which earlier value forms an inversion with 3?",
+        "Only 4 precedes 3 and exceeds it."
+      ],
+      [
+        4,
+        "Which final cell is already larger than every earlier item?",
+        "5 creates no inversion."
+      ]
+    ]
+  },
+  {
+    "topic": "quickselect",
+    "view": "partition",
+    "category": "sorting-and-selection",
+    "title": "Quickselect for the median",
+    "keywords": [
+      "quick select",
+      "quickselect",
+      "kth smallest",
+      "median selection"
+    ],
+    "input": [
+      7,
+      1,
+      5,
+      2,
+      4
+    ],
+    "summary": "Find the lower median by partitioning the array and following just one side.",
+    "idea": "Use the last value as a pivot. Pack smaller numbers into a left region. Placing the pivot after that region fixes its rank. Continue on the side containing the middle rank and ignore the other side.",
+    "cost": "Typical work is O(n) with balanced partitions. This last-element pivot can take O(n²) on sorted data. The in-place partition uses constant extra memory.",
+    "questions": [
+      [
+        4,
+        "Which cell supplies the first pivot?",
+        "The pivot is the final value, 4."
+      ],
+      [
+        1,
+        "Which cell first passes the smaller-than-pivot test?",
+        "7 fails and 1 succeeds."
+      ],
+      [
+        2,
+        "Which position should the median occupy after sorting five values?",
+        "Two values lie on each side of index 2."
+      ]
+    ]
+  },
+  {
+    "topic": "kmp-search",
+    "view": "pattern",
+    "category": "string-algorithms",
+    "title": "Knuth–Morris–Pratt pattern search",
+    "keywords": [
+      "kmp",
+      "knuth morris pratt",
+      "pattern matching"
+    ],
+    "input": [
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      2
+    ],
+    "summary": "Find the first copy of the pattern 1, 2, 1 in a sequence of digits without rewinding the text.",
+    "idea": "The prefix table stores the longest proper prefix that is also a suffix at each pattern position. If a match breaks, reuse the longest valid border and retry the same text symbol. A match advances both positions.",
+    "cost": "Building the prefix table costs O(m) for pattern length m. Scanning takes O(n) time and the table needs O(m) space. A fallback shortens the match while preserving the text position.",
+    "questions": [
+      [
+        2,
+        "Which cell first breaks a partial match of 1, 2?",
+        "The third digit is 2 where the pattern needs 1."
+      ],
+      [
+        3,
+        "Where does the first complete match begin?",
+        "The symbols at indices 3 through 5 match."
+      ],
+      [
+        5,
+        "At which cell is the first full match confirmed?",
+        "The last 1 of the match is at index 5."
+      ]
+    ]
+  },
+  {
+    "topic": "z-algorithm",
+    "view": "prefix",
+    "category": "string-algorithms",
+    "title": "Z algorithm for prefix matches",
+    "keywords": [
+      "z algorithm",
+      "z function",
+      "z array"
+    ],
+    "input": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      3
+    ],
+    "summary": "For every starting position, measure how many digits match the beginning of the sequence.",
+    "idea": "Remember the rightmost interval matching the prefix. Inside that interval, copy a known prefix length but cap it at the right edge. Only direct comparisons can extend the interval beyond that edge.",
+    "cost": "Each successful extension beyond the known box moves its boundary forward. Total time is O(n) and the result uses O(n) space. The first entry is set to zero by convention.",
+    "questions": [
+      [
+        2,
+        "Which nonzero start gives the longest match to the prefix?",
+        "From index 2 the digits 1, 2, 1 match the first three."
+      ],
+      [
+        5,
+        "Where does that three-digit match stop with a mismatch?",
+        "The fourth comparison reaches 3 instead of 2."
+      ],
+      [
+        4,
+        "Where is there a match of exactly one digit?",
+        "The 1 at index 4 matches before 3 breaks the pattern."
+      ]
+    ]
+  },
+  {
+    "topic": "manacher",
+    "view": "mirror",
+    "category": "string-algorithms",
+    "title": "Manacher’s odd palindrome radii",
+    "keywords": [
+      "manacher algorithm",
+      "manachers algorithm",
+      "palindrome radii",
+      "longest odd palindrome"
+    ],
+    "input": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      2,
+      1
+    ],
+    "summary": "Find the radius of the longest odd-length palindrome centered on each digit, counting the center itself.",
+    "idea": "Track the palindrome with the farthest right edge. A center inside it has a mirror across its midpoint. Copy the mirrored radius up to the edge, then expand in both directions while the digits agree.",
+    "cost": "Reusing the mirror avoids repeating comparisons inside the known range. The right edge only advances, giving O(n) time and O(n) space. For radius k the full length is 2k − 1.",
+    "questions": [
+      [
+        3,
+        "Which center spans the entire sequence?",
+        "The center 3 has three equal pairs around it."
+      ],
+      [
+        1,
+        "Which center first reaches radius two?",
+        "The 2 at index 1 has matching neighbors."
+      ],
+      [
+        5,
+        "Which position mirrors index 1 around the full palindrome’s center?",
+        "Positions 1 and 5 are equally far from index 3."
+      ]
+    ]
+  }
+]

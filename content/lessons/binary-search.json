@@ -58,6 +58,19 @@
     "  return -1;",
     "}"
   ],
+  "lineExplanations": [
+    "A function is a named set of instructions. binarySearch takes two inputs. arr is a list of numbers sorted from smallest to largest. target is the number we want to find.",
+    "An index is a position in a list. JavaScript starts counting positions at 0. let creates a name we can update. lo keeps track of the first position still worth checking.",
+    "arr.length counts the numbers. Because the first position is 0, the last position is one less than the count. We call this right edge hi.",
+    "while repeats the instructions inside the braces. <= means “less than or equal to”. If lo and hi are equal, one position is still left to check.",
+    "Add the two positions and divide by 2. Math.floor rounds down to a whole number. const gives that middle position the name mid for this turn.",
+    "arr[mid] reads the number at the middle position. === checks whether it equals the target. If it does, return sends back the position where we found the target.",
+    "The < sign means “less than”. If the middle number is too small, everything to its left is too small too. Move lo one place past mid.",
+    "else means “otherwise”. The middle number must be too large. Move hi one position to the left of mid to rule out this number and everything bigger.",
+    "This } closes the loop. Go back to line 4 and check whether any positions are still left to search.",
+    "Reaching this line means we ran out of positions. return sends back −1 to mean “not found”. Valid positions start at 0.",
+    "This } closes the function that began on line 1. It marks the boundary of the code. It doesn’t run another search."
+  ],
   "input": {
     "name": "target",
     "type": "number",
@@ -79,7 +92,40 @@
   },
   "trace": [
     {
-      "description": "Start at the left edge: lo = 0.",
+      "before": [
+        {
+          "line": 1,
+          "description": "JavaScript creates the binarySearch function. The names arr and target tell us which inputs a call needs.",
+          "effect": {
+            "kind": "define",
+            "name": "binarySearch",
+            "parameters": [
+              "arr",
+              "target"
+            ]
+          }
+        },
+        {
+          "line": 1,
+          "description": "Calling binarySearch opens a frame, a workspace for this call. arr points to the sorted list and target holds 23.",
+          "effect": {
+            "kind": "enter",
+            "args": [
+              [
+                2,
+                5,
+                8,
+                12,
+                16,
+                23,
+                38
+              ],
+              23
+            ]
+          }
+        }
+      ],
+      "description": "Start at the left edge with lo = 0.",
       "line": 2,
       "type": "update",
       "name": "lo",
@@ -93,13 +139,59 @@
       "value": 6
     },
     {
-      "description": "mid = (0 + 6) // 2 = 3.",
+      "before": [
+        {
+          "line": 4,
+          "description": "Is 0 ≤ 6? Yes. Positions 0 through 6 are still in range.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "lo",
+              "hi"
+            ],
+            "expression": "0 ≤ 6",
+            "result": true,
+            "next": "Line 5"
+          }
+        }
+      ],
+      "description": "(0 + 6) ÷ 2 gives 3. The middle index is 3.",
       "line": 5,
       "type": "update",
       "name": "mid",
       "value": 3
     },
     {
+      "before": [
+        {
+          "line": 6,
+          "description": "Read the number at position 3. That gives us 12 to compare with 23.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "mid",
+              "arr"
+            ],
+            "expression": "arr[3]",
+            "value": 12,
+            "source": "mid = 3"
+          }
+        },
+        {
+          "line": 6,
+          "description": "Does 12 equal 23? No. Keep searching.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "arr",
+              "target"
+            ],
+            "expression": "12 === 23",
+            "result": false,
+            "next": "Line 7"
+          }
+        }
+      ],
       "description": "Index 3 holds 12. 12 is less than 23, so the target must be on the right.",
       "line": 7,
       "type": "compare",
@@ -120,13 +212,67 @@
       "value": 4
     },
     {
-      "description": "mid = (4 + 6) // 2 = 5.",
+      "before": [
+        {
+          "line": 9,
+          "description": "This turn ends. We can no longer use its mid. The new edges lo = 4 and hi = 6 stay available.",
+          "effect": {
+            "kind": "end",
+            "name": "mid"
+          }
+        },
+        {
+          "line": 4,
+          "description": "Is 4 ≤ 6? Yes. Positions 4 through 6 are still in range.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "lo",
+              "hi"
+            ],
+            "expression": "4 ≤ 6",
+            "result": true,
+            "next": "Line 5"
+          }
+        }
+      ],
+      "description": "(4 + 6) ÷ 2 gives 5. The middle index is 5.",
       "line": 5,
       "type": "update",
       "name": "mid",
       "value": 5
     },
     {
+      "before": [
+        {
+          "line": 6,
+          "description": "Read the number at position 5. That gives us 23 to compare with 23.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "mid",
+              "arr"
+            ],
+            "expression": "arr[5]",
+            "value": 23,
+            "source": "mid = 5"
+          }
+        },
+        {
+          "line": 6,
+          "description": "Does 23 equal 23? Yes. Send back the position 5.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "arr",
+              "target"
+            ],
+            "expression": "23 === 23",
+            "result": true,
+            "next": "Return 5"
+          }
+        }
+      ],
       "description": "Index 5 holds 23, which matches 23. Found it at index 5.",
       "line": 6,
       "type": "compare",

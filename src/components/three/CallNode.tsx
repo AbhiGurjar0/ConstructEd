@@ -4,11 +4,17 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import type { CallNode as CallNodeData } from "@/lib/player/derive";
+import type { CallNode as CallNodeData, Point2 } from "@/lib/player/derive";
 import { callColor } from "@/lib/player/colors";
 import { formatArgs, formatValue } from "@/lib/player/format";
+import { phase } from "@/lib/player/journey";
+import type { StepClock } from "./useStepClock";
 
 type Props = {
+  clock: StepClock;
+  width: number;
+  entering: boolean;
+  origin?: Point2;
   call: CallNodeData;
   selected: boolean;
   onSelect: (id: number) => void;
@@ -21,11 +27,11 @@ export function callStatusLine(call: CallNodeData, generic = false): string {
   if (!generic) {
     if (call.isBase) {
       return call.status === "done" && call.returnValue !== undefined
-        ? `base case · returns ${formatValue(call.returnValue)}`
+        ? `base · ${formatValue(call.returnValue)}`
         : "base case";
     }
     if (call.status === "done" && call.returnValue !== undefined) {
-      return `returns ${formatValue(call.returnValue)}`;
+      return `= ${formatValue(call.returnValue)}`;
     }
     return call.status;
   }
@@ -37,11 +43,11 @@ export function callStatusLine(call: CallNodeData, generic = false): string {
   return call.status;
 }
 
-/** One block in the call tree. Drops in when its call starts; glows while active. */
-export default function CallNode({ call, selected, onSelect, generic = false }: Props) {
+/** One block in the call tree. Travels from its caller and glows while active. */
+export default function CallNode({ call, clock, width, origin, entering, selected, onSelect, generic = false }: Props) {
   const inner = useRef<THREE.Group>(null);
   const material = useRef<THREE.MeshStandardMaterial>(null);
-  const started = useRef(false);
+  const label = useRef<HTMLDivElement>(null);
 
   const color = callColor(call.status, generic ? false : call.isBase);
   const title = call.name
@@ -52,20 +58,17 @@ export default function CallNode({ call, selected, onSelect, generic = false }: 
       ? `Step ${call.id}`
       : `call ${call.id}`;
 
-  useFrame((state, rawDelta) => {
+  useFrame((state) => {
     const group = inner.current;
     if (group) {
-      const delta = Math.min(rawDelta, 0.05);
-      // First frame: start above the slot and slightly small, then ease in.
-      if (!started.current) {
-        group.position.y = 1.5;
-        group.scale.setScalar(0.65);
-        started.current = true;
-      }
-      const k = 1 - Math.exp(-delta * 9);
-      group.position.y = THREE.MathUtils.lerp(group.position.y, 0, k);
-      const nextScale = THREE.MathUtils.lerp(group.scale.x, 1, k);
-      group.scale.setScalar(nextScale);
+      const t = entering ? phase(clock.current, 0, 0.37) : 1;
+      group.position.set(
+        ((origin?.x ?? call.x) - call.x) * (1 - t),
+        ((origin?.y ?? call.y) - call.y) * (1 - t),
+        Math.sin(Math.PI * t) * 0.4,
+      );
+      group.scale.setScalar(0.25 + 0.75 * t);
+      if (label.current) label.current.style.opacity = String(phase(t, 0.32, 0.72));
     }
     if (material.current) {
       const pulse =
@@ -76,13 +79,13 @@ export default function CallNode({ call, selected, onSelect, generic = false }: 
             : 0;
       material.current.emissiveIntensity = pulse + (selected ? 0.25 : 0);
     }
-  });
+  }, -1);
 
   return (
     <group position={[call.x, call.y, 0]}>
       <group ref={inner}>
         <RoundedBox
-          args={[1.55, 0.85, 0.5]}
+          args={[width, 1.02, 0.5]}
           radius={0.12}
           smoothness={4}
           castShadow
@@ -117,6 +120,7 @@ export default function CallNode({ call, selected, onSelect, generic = false }: 
           style={{ pointerEvents: "none" }}
         >
           <div
+            ref={label}
             className={`call-label ${call.status}${call.isBase && !generic ? " base" : ""}${selected ? " selected" : ""}`}
           >
             <span className="call-label-title">{title}</span>

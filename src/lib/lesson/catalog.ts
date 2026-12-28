@@ -1,3 +1,4 @@
+import { buildWalkthrough } from "../player/walkthrough";
 import { listLessonTopics, loadLesson } from "./load";
 import type { LessonSummary } from "./summary";
 
@@ -21,10 +22,13 @@ export function listLessonSummaries(): LessonSummary[] {
       components: lesson.components,
       keywords: lesson.keywords ?? [],
       chapterCount: lesson.chapters.length,
-      stepCount: lesson.trace.length,
+      view: lesson.data?.view,
+      example: Array.isArray(lesson.input?.default) ? lesson.input.default : undefined,
+      stepCount: buildWalkthrough(lesson).length,
     });
   }
   return summaries.sort(
-    (a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title),
+    (a, b) => Number(a.difficulty === "advanced") - Number(b.difficulty === "advanced") ||
+      a.category.localeCompare(b.category) || a.title.localeCompare(b.title),
   );
 }

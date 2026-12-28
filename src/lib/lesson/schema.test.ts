@@ -67,6 +67,7 @@ describe("factorial lesson fixture", () => {
   it("accepts every trace event type in one trace", () => {
     const lesson = accept((l) => {
       delete l.code;
+      delete l.lineExplanations;
       l.trace = [
         { type: "call", id: 1, parent: null, args: [], description: "root call" },
         { type: "update", name: "total", value: 0, description: "total starts at 0" },
@@ -221,6 +222,7 @@ describe("integrity checks", () => {
   it("rejects a trace line when the lesson has no code", () => {
     const errors = reject((l) => {
       delete l.code;
+      delete l.lineExplanations;
     });
     expect(hasError(errors, "needs a code panel")).toBe(true);
   });
@@ -297,6 +299,7 @@ describe("integrity checks", () => {
   it("rejects a compare whose indices and values differ in length", () => {
     const errors = reject((l) => {
       delete l.code;
+      delete l.lineExplanations;
       l.trace = [
         { type: "call", id: 1, parent: null, args: [], description: "root call" },
         {
@@ -365,6 +368,7 @@ describe("A6 AI lesson shape", () => {
   it("accepts an AI-style lesson with no code and no input", () => {
     const lesson = accept((l) => {
       delete l.code;
+      delete l.lineExplanations;
       delete l.input;
       l.reviewStatus = "ai-generated";
       l.components = ["blocks", "tree", "tokens"];

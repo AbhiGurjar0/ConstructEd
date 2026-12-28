@@ -1,36 +1,12 @@
-import HomeSearch from "@/components/home/HomeSearch";
-import SceneView from "@/components/three/SceneView";
+import HomeClient from "@/components/home/HomeClient";
 import { listLessonSummaries } from "@/lib/lesson/catalog";
+import { buildFactorialLesson } from "@/lib/trace/verified-lessons";
 
 export default function HomePage() {
   const lessons = listLessonSummaries();
+  // Real trace from the verified factorial code runner, built with n = 4 so the
+  // preview shows factorial(4) → factorial(1).
+  const demoLesson = buildFactorialLesson(4);
 
-  return (
-    <main className="home">
-      <SceneView />
-
-      <div className="hero">
-        <span className="brand">
-          <span className="brand-mark" aria-hidden="true" />
-          Concept3D
-        </span>
-
-        <div className="hero-copy">
-          <span className="stage-badge">Step A5 · Pages</span>
-          <h1>See any concept in 3D.</h1>
-          <p>
-            Type a concept or pick a topic, read a short 3D explanation, then run
-            it step by step and test yourself.
-          </p>
-          <HomeSearch lessons={lessons} />
-        </div>
-
-        <div className="hint" aria-label="Camera controls">
-          <span>Drag to rotate</span>
-          <span>Scroll or pinch to zoom</span>
-          <span>Right-drag to pan</span>
-        </div>
-      </div>
-    </main>
-  );
+  return <HomeClient lessons={lessons} demoLesson={demoLesson} />;
 }

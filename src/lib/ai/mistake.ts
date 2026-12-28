@@ -40,6 +40,14 @@ export function buildHeuristicMistake(lesson: Lesson, rawStepIndex: number): Mis
     };
   }
 
+  if (event.type === "update" && event.snapshot) {
+    return {
+      misunderstanding: "A pointer marks a position in the input. A working array can use different positions.",
+      tip: lesson.lineExplanations?.[(event.line ?? 1) - 1] ?? event.description,
+      replayStep: stepIndex,
+    };
+  }
+
   switch (event.type) {
     case "call":
       return {

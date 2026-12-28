@@ -3,7 +3,7 @@
 This file is updated after every step. It explains **what is built**, **what each part does**, and
 **what is still left**, in simple words.
 
-Last updated: Step A7 (Predict mode, Mistake finder, Ask about this moment)
+Last updated for the advanced pack. The library now includes 23 verified lessons.
 
 ---
 
@@ -19,15 +19,21 @@ in **3D**, and then runs an example **step by step** — play, pause, go forward
 ```text
   HOME  ( / )
     - big search box: "What do you want to understand?"
-    - example chips: Factorial, Binary search, Queue at a ticket counter, Merge sort
+    - example chips: Factorial, Binary search, Queue at a ticket counter (none selected by default)
+    - "Show me" button is disabled until the search box has text
     - saved lesson match  ->  opens the Explain page instantly
     - no saved match      ->  asks the server AI to build a NEW lesson file
                               (saved, marked "AI-generated", opens Explain)
     - AI not available    ->  friendly message + 3 ready suggestions
-    - link to the Topic library ( /library )
+    - top nav: Home · Library · Profile (current page highlighted; Home is the default)
+        |
+        v
+  PROFILE  ( /profile )
+    - edit your name, bio and avatar color, bookmark lessons and see your progress
         |
         v
   LIBRARY  ( /library )
+    - top nav: Home · Library · Profile (Library highlighted)
     - cards grouped by category, filter by category and difficulty
     - each card has a 3D thumbnail, difficulty tag, "AI-generated" tag, "Completed" mark
     - buttons: Explain · Simulate · Practice
@@ -50,7 +56,7 @@ in **3D**, and then runs an example **step by step** — play, pause, go forward
         |
         v
   PRACTICE  ( /practice/<topic> )
-    - 3-5 questions built from the lesson's trace (verified lessons)
+    - 3–5 questions about the lesson example, with replay from its trace
     - answer by clicking a call block, array cell or person in the 3D scene
     - right: "Correct!" + explanation; wrong: "Not quite." + "Replay this step" animation
     - final score, "Try again", links to Simulate and Library
@@ -86,8 +92,76 @@ in **3D**, and then runs an example **step by step** — play, pause, go forward
 **Key idea:** a lesson file is **data**, not 3D code. The AI only writes this data. One fixed
 3D viewer shows every lesson. That is why every lesson looks the same and cannot show random code.
 
-**Why stepping back is easy:** every step is already saved in the lesson's `trace`. Going back just
-means showing `trace[step - 1]`. Nothing is re-calculated or guessed.
+### How the code walkthrough works
+
+In Simulate, Play, Back, Next and the slider follow the code in the order it runs.
+Each step shows the exact line, what it means and what happens with this input.
+Select any line to pause and read its explanation, even when the program skips that line.
+Play resumes from the same point. A closing brace marks the end of a group of instructions.
+
+- `src/lib/trace/line-explanations.ts` explains each line in the ticket counter, factorial and binary search lessons. `verified-lessons.ts` includes those explanations in the saved lessons.
+- `runners.ts` and `tracer.ts` record each check and loop turn in the real run. For example, the first arrival makes line 6 skip lines 7 and 8. The second arrival lets the first person get a ticket.
+- `src/lib/lesson/schema.ts` checks the line numbers and requires one explanation per line when a guide is supplied.
+- `src/lib/player/walkthrough.ts` inserts reading steps between scene changes. `src/store/player.ts` tracks the position in that longer list. Each reading step points to the last scene change so moving back and forth keeps the 3D view in sync. Explain and Practice still use the original scene changes.
+- `CodePanel.tsx` keeps the highlighted line in view as its explanation changes. `globals.css` tightens the spacing and sizes the code list for shorter laptop screens. `PlayerControls.tsx` shows the time to the next step. `usePlayerTicker.ts` and `src/lib/player/playback.ts` give the opening function definition 1.5 seconds at normal speed, then allow nine seconds to read each guided step. Pausing or changing speed keeps the time already spent on that step.
+- `src/store/player.ts` stops playback as soon as the final step appears. Replay starts at step 1 with the same input and speed. Restart goes to step 1 and waits for Play. If Predict mode is waiting for an answer, the controls point to the question below.
+- `SimulateScene.tsx` waits for each assignment before showing a search pointer.
+
+The selected call and answers from `src/lib/ai/ask.ts` use the step numbers visible in the walkthrough.
+Lessons without a guide still show their existing step descriptions. Future code lessons need their own explanations and recorded line visits.
+
+### Seeing a function run
+
+The verified Simulate lessons open with a diagram. The outer scope holds the name that points to the function. A call creates a frame, which is the workspace for its inputs and local variables. Every recursive call has its own frame.
+
+- `src/lib/trace/runners.ts` records the definition, arguments, reads, checks and the end of each loop turn. `tracer.ts` attaches these details to the visited lines. `src/lib/lesson/schema.ts` validates them before playback.
+- `src/lib/player/execution.ts` replays those details and the original trace up to the selected step. It keeps the saved values of waiting calls, removes names when their block ends and passes return values back to the caller. Going back restores the earlier values.
+- `src/components/player/ExecutionStage.tsx` and `execution.module.css` show the calculation and the current frame alongside the 3D scene. Follow the dotted arrows to see which values a line uses. For example, when `served += 1` runs, the old count travels into the addition and the new count travels back to `served`.
+- `src/lib/player/transfers.ts` picks the values from the selected step and its saved variables. A queue size check carries the length. An array lookup carries the selected value. A long array can travel as its changed entries or item count while its card shows the full contents.
+- `src/components/player/ValuePaths.tsx` connects the calculation to the active cards and 3D labels. The paths follow camera moves and wrap around rows on small screens. Arrowheads and text stay visible when reduced motion is on. Future lessons need recorded operands for these links.
+- In the ticket counter, watch `person` expire while its letter stays in the array. The arrow beside an array represents a reference to that list. In binary search, watch `mid` select an array cell. In factorial, see the caller keep its own `n` until the smaller call returns.
+
+This view models the JavaScript values the lesson uses. It does not inspect physical memory addresses or engine internals. New algorithms need recorded operations and matching tests before they can show this view.
+
+### Advanced lessons
+
+Choose **Library → Advanced** to browse 20 more topics. Search by title or a keyword such as KMP. Each lesson has four chapters, an example you can change, an explanation for each line and three practice questions about the original example.
+
+| Category | Lessons |
+| --- | --- |
+| Dynamic programming | Burst balloons, matrix chain multiplication, palindrome partitioning, optimal play in the coin row game, stock trading with two transactions, longest increasing subsequence |
+| Stacks and queues | Largest rectangle in a histogram, sum of subarray minimums, trapping rain water, sliding window maximum, shortest subarray with sum at least 7 |
+| Range queries | Fenwick tree, segment tree, split array largest sum |
+| Sorting and selection | Heap sort, counting inversions with merge sort, quickselect |
+| String algorithms | KMP, Z algorithm, Manacher’s odd palindrome radii |
+
+- The new examples use up to seven integers so each position stays visible. The string lessons use digits as symbols. The input box shows each lesson’s limits. KMP looks for the fixed pattern 1, 2, 1.
+- `src/lib/trace/advanced/` contains the algorithms, their limits in `programs.ts`, and the chapters and questions in `topics.json`. The worker runs compiled functions. `record.ts` copies the cells, pointers and relevant local values at each instrumented statement.
+- `scripts/advanced-lessons.ts` reads the teaching statements and their comments for the code panel. Keep one statement or group per annotated line, and put the matching `show` call on the next line. The build checks the recorded line numbers. Run `npm run lessons:build` to refresh the saved examples.
+- `src/lib/player/diagrams/` builds the main 3D picture for every advanced lesson from its `data.view` (charts, trees, tables, sequences), and `src/components/three/DiagramPart.tsx` draws marks, edges, bands, water, coins and balloons. `WorkingValues.tsx` shows the latest recorded working row, stack or output. `ArrayPart.tsx` is still used for the basic array lessons.
+- The same visual choice is kept when the learner changes the array input in Simulate, and the first reading step shows the opening diagram instead of falling back to plain array boxes.
+- Interactive visuals: hovering or tapping any value, bar, coin or balloon lifts it, rings it and highlights the lines and ranges connected to it; clicking pins the highlight and opens the item’s details. Circles are slightly larger than the value labels, and working-row updates animate smoothly instead of jumping.
+- Full screen view: the **⛶ Full screen** button over the Simulate stage opens a full-screen layout with the large 3D scene, the running-flow/memory panel, the playback controls and the code panel side by side. Exit with the button or Esc; the browser’s native fullscreen is used when available, with a fixed overlay as fallback.
+- `StepTimeline.tsx` replaces the plain range slider: a smooth filled track with a draggable thumb, clickable markers for the main scene changes, a hover tooltip and a live step bubble. It supports drag scrubbing plus arrow, Page Up/Down, Home and End keys. `PlayerControls.tsx` also shows the current step type and completion percentage.
+- `LibraryView.tsx` filters the list. `LessonThumbnail.tsx` picks the 3D preview for the three basic lessons, or `thumb-art.tsx` for a small 2D picture of each advanced lesson’s own view (rising graph, heap tree, rain bars, window frame, matching strings, grid, balloons and so on). `src/lib/practice/generate.ts` checks the answers against positions in the saved example.
+
+| Advanced visual | Used by |
+| --- | --- |
+| Rising graph with connected points | Longest increasing subsequence |
+| Animated binary tree | Heap sort |
+| Buildings with water filling between them | Trapping rain water |
+| Histogram with the best rectangle | Largest rectangle |
+| Movable transparent window | Sliding window maximum |
+| Second sliced/highlighted bar view | Shortest subarray, split array, quickselect, subarray minimums, merge inversions |
+| Hierarchical tree with highlighted nodes | Segment tree, Fenwick tree |
+| Two sliding rows with matching characters | KMP, Z algorithm, Manacher |
+| Calculation grid | Matrix chain multiplication, palindrome partitioning |
+| Price line chart with Buy/Sell markers | Stock trading with two transactions |
+| Coins taken from either end | Optimal game strategy |
+| Balloons popping in order | Burst balloons |
+| People walking to a ticket counter | Queue ticket counter |
+| Recursive call tree and stack | Factorial |
+- Custom array runs stay in the browser. Clicking a cell shows its recorded values and explanation. The full Ask panel and practice questions use the saved example. Support for longer inputs and arbitrary text patterns remains future work.
 
 ### When you change the input (A4 — real code runs)
 
@@ -205,13 +279,13 @@ concept mode.
             and converts the 1-based replay step to a 0-based trace index
        -> card shows the misunderstanding + tip + "Replay step N"
     -> "Replay step N": pauses, jumps to step N-1, then advances to step N after
-       0.7 s so the call / token / highlight animation plays again
+       one movement at the chosen speed so the call / token / highlight animation plays again
 
   ASK ABOUT THIS MOMENT  (click a call block, array cell or queue person)
     -> SimulatePlayer turns the click into a pick:
        { kind: "call", id } | { kind: "cell", index } | { kind: "queue", label }
     -> AskPanel appears: "Selected: fact(2)" + "Why is this here?" input + Ask
-    -> POST /api/ai/ask { topic, stepIndex, pick, question }
+    -> POST /api/ai/ask { topic, stepIndex, walkthrough, pick, question }
        -> src/lib/ai/ask.ts buildAskContext checks the item is really on screen
           at this step and builds grounded facts:
           - call: name, parent, start step, status, value, current step
@@ -230,8 +304,10 @@ concept mode.
 
 | Part (file / folder) | What it does | Simple explanation | Status |
 |---|---|---|---|
-| `src/app/page.tsx` + `src/components/home/HomeSearch.tsx` | Home | Search box, chips, local matching, AI generation request, friendly suggestions, live 3D demo | ✅ A5/A6 |
-| `src/app/library/page.tsx` + `src/components/library/LibraryView.tsx` | Topic library | Cards grouped by category, filters, AI-generated tag, completed mark | ✅ A5 |
+| `src/app/page.tsx` + `src/components/home/HomeClient.tsx` + `HomeSearch.tsx` | Home | Top nav, search box, chips, local matching, AI generation request, friendly suggestions, live 3D demo | ✅ A5/A6 |
+| `src/components/nav/AppNav.tsx` | Primary nav | Home · Library · Profile links; highlights the current page via `usePathname` | ✅ New |
+| `src/app/profile/page.tsx` | Profile page | Shows the lesson catalog and local learner profile | ✅ New |
+| `src/app/library/page.tsx` + `src/components/library/LibraryView.tsx` | Topic library | Top nav, cards grouped by category, filters, AI-generated tag, completed mark | ✅ A5 |
 | `src/components/library/LessonThumbnail.tsx` + `ThumbnailScene.tsx` + `thumb-kind.ts` | 3D thumbnails | Small rotating 3D preview on every library card | ✅ A5 |
 | `src/app/explain/[topic]/page.tsx` + `src/components/explain/ExplainPlayer.tsx` | Explain page | Chapter list + text, chapter-based 3D step, camera focus, status badge, "Simulate an example" | ✅ A5/A6 |
 | `src/app/simulate/[topic]/page.tsx` + `src/components/player/SimulatePlayer.tsx` | Simulate page | 3D stage, controls, input box, code, description, inspector, page links, study tools (Predict / Mistake finder / Ask) | ✅ A3–A7 |
@@ -273,7 +349,7 @@ concept mode.
 |---|---|---|---|
 | `src/lib/trace/tracer.ts` | Trace recorder | Records `call`, `return`, `compare`, `enqueue`, `dequeue`, `update`; stops at 500 steps | ✅ A4 |
 | `src/lib/trace/runners.ts` | Real code runners | Instrumented code for factorial, binary search and the ticket counter | ✅ A4 |
-| `src/lib/trace/verified-lessons.ts` | Lesson builders | Builds the three verified lesson files from real code traces | ✅ A4 |
+| `src/lib/trace/verified-lessons.ts` | Lesson builders | Builds the three beginner lesson files from real code traces | ✅ A4 |
 | `src/lib/trace/useTraceRunner.ts` | Browser runner | Starts a Web Worker, waits for the trace, hard timeout 2 s | ✅ A4 |
 | `src/workers/trace.worker.ts` | Web Worker | Runs instrumented code away from the main thread | ✅ A4 |
 | `src/lib/player/derive.ts` | Recursion scene brain | Call tree, call stack and moving token from a trace step | ✅ A3 |
@@ -285,7 +361,7 @@ concept mode.
 | `src/components/three/CallStack.tsx` + `ReturnToken.tsx` | Stack + token | Side stack grows/shrinks; glowing token carries a value; generic mode says `next:` | ✅ A3/A6 |
 | `src/components/three/ArrayPart.tsx` + `QueuePart.tsx` + `Arrow.tsx` | Array, queue, arrow | Value cells with pointers; waiting queue line; reusable arrow | ✅ A4 |
 | `src/components/player/PlayerControls.tsx` | Player buttons | Play/Pause, Back, Next, timeline, speed, restart, camera reset, follow | ✅ A3 |
-| `src/components/player/InputBox.tsx` + `CodePanel.tsx` + `CallInspector.tsx` | Input, code, inspect | Change input; highlight current code line; show clicked call details | ✅ A3/A4 |
+| `src/components/player/InputBox.tsx` + `CodePanel.tsx` + `CallInspector.tsx` | Input, code, inspect | Change input, read any line and inspect a selected call | ✅ A3/A4 |
 | `src/components/player/usePlayerTicker.ts` | Auto-play + keys | Advances steps while playing; Space / arrows / Home shortcuts | ✅ A3 |
 | `src/lib/player/predict.ts` | Predict questions | Builds "What happens next?" options from the trace (correct = next description) | ✅ A7 |
 | `src/components/player/AskPanel.tsx` | Ask box | "Ask about this moment" input + answer card under the 3D panel | ✅ A7 |
@@ -298,7 +374,7 @@ concept mode.
 | `content/lessons/factorial.json` | Factorial lesson | Generated from executed code: 5 chapters, 4 code lines, 6 trace steps for n = 3 | ✅ A4 |
 | `content/lessons/binary-search.json` | Binary search lesson | Generated from executed code: sorted array, target 23 | ✅ A4 |
 | `content/lessons/queue-ticket-counter.json` | Queue lesson | Generated from executed code: people A, B, C, D served first in, first out | ✅ A4 |
-| `scripts/build-lessons.ts` | Lesson generator | `npm run lessons:build` writes the three lesson JSON files from real code runs | ✅ A4 |
+| `scripts/build-lessons.ts` | Lesson generator | `npm run lessons:build` writes all 23 lesson JSON files from real code runs | ✅ A4 |
 | `content/knowledge/concepts.json` | Old notes | Short curated notes (not yet injected into AI prompts) | ✅ saved |
 | Change and compare / Fly into the call | Optional PRD extras | Brute-force compare tab and camera fly-in (deferred per the PRD drop rule; changing inputs exists from A4, Follow active + chapter camera focus exist) | ⏳ deferred |
 | Paste-your-code / accounts / DB | Later versions | Monaco editor, Supabase login, durable lesson storage, progress | ⏳ B2–B3 |
@@ -415,3 +491,39 @@ npm run lessons:build   # only when changing verified lesson code/metadata
 | **Predict mode** | The player pauses before the next step and asks "What happens next?" with options. |
 | **Mistake finder** | Names the likely misunderstanding at the current step and replays the step that shows the correct idea. |
 | **Ask about this moment** | Click an item in 3D and ask why it is there; the answer comes from the trace (and the AI when configured). |
+
+### Homepage factorial walkthrough
+
+HomePreview.tsx uses the verified factorial(4) trace for the captions and call stack.
+It holds the full stack for one extra step before the first return. HomePreviewCanvas.tsx
+follows the running call down and back up. The preview takes up 56% of the desktop content grid and fits the content width on phones. It plays automatically and loops
+after the final answer. The caption and stack stay visible without buttons or links.
+Reduced motion skips animated transitions. The full Simulate player keeps its controls.
+The blocks and stack both use fact(n), matching the lesson code.
+
+### Shared light theme
+
+- `src/app/layout.tsx` adds the same brand and Home, Library and Profile links on every page. `src/app/globals.css` defines the light background, blue controls, cards, scene labels and small-screen layout.
+- `LibraryView.tsx` groups the lesson cards by category. `LessonHeader.tsx` shows which lesson page is open, its review status and links to Explain, Simulate and Practice. The Back to Library button always opens `/library`, even when you opened a lesson directly.
+- `SimulateScene.tsx` lets the light background show through the canvas and uses a pale grid and soft shadows. It waits for the canvas to connect before showing its labels. The call legend appears on recursion scenes only. The lesson steps and playback rules are unchanged.
+
+### Browser titles, icons and shared links
+
+- `src/app/layout.tsx` sets the site name and home title. `src/lib/metadata.ts` builds page descriptions, titles and link previews. Each lesson tab shows the lesson name and its mode.
+- `src/app/icon.svg` and `favicon.ico` supply the stacked cube for browsers. `apple-icon.png` is the phone home screen icon. `public/concept3d.png` is the large image for shared links.
+- Vercel supplies the site address automatically. For a different host, set `SITE_URL` to the full public address before building so shared images and canonical links point to the live site.
+
+### Learner profile
+
+- `src/components/profile/ProfileView.tsx` shows real progress and lets you bookmark lessons. Finish a simulation or practice session to mark a lesson complete.
+- `ProfileEditor.tsx` edits your name, bio and robot color. `ProfileArt.tsx` draws the avatar and cover. `profile.module.css` handles the phone, tablet and desktop layouts.
+- `useProfile.ts` stores edits and bookmarks in this browser. `src/lib/profile.ts` checks stored values and suggests an unfinished bookmark first, then factorial or another unfinished lesson.
+- Clearing browser data removes the profile and progress. Accounts and syncing between devices are still planned for a later version.
+
+### Following an item through a lesson
+
+- `src/lib/player/journey.ts` measures the whole trace, including the start, result, stack, entry and counter positions. `SimulateScene.tsx` fits those positions on screen and limits automatic camera movement. You can still rotate or zoom manually.
+- `useStepClock.ts` shares the time for each move. `CallNode.tsx` moves a new call from its parent. `CallStack.tsx` carries a copy onto the stack and back out when it finishes. A dotted arrow shows which way the frame travels. `ReturnToken.tsx` then moves the answer to the caller or final result.
+- `QueuePart.tsx` moves people from Entry to the line and on to the counter. `ArrayPart.tsx` slides search pointers between cells and moves values when a sorting step swaps them.
+- `Arrow.tsx` draws moving dots in 3D. `journey.ts` samples the same curves followed by stack frames, answers, queue entries and array swaps. The dots stop when each move finishes.
+- `ExplainPlayer.tsx` plays the steps between chapters when moving forward and shows the current event text. The stack chapter holds the full factorial stack before any calls return. Going back or seeking directly shows the selected trace step. Reduced motion shows the end positions immediately.

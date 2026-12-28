@@ -1,4 +1,4 @@
-import type { ComponentId } from "./schema";
+import type { ComponentId, Lesson } from "./schema";
 
 export type ExplainFocus = "tree" | "stack" | null;
 
@@ -18,4 +18,18 @@ export function chapterFocus(component: ComponentId | undefined): ExplainFocus {
   if (component === "callTree" || component === "tree" || component === "blocks") return "tree";
   if (component === "callStack" || component === "stack") return "stack";
   return null;
+}
+
+/** Stop the stack-building chapter before the first pop, even when rounding
+ * the chapter boundaries would put it on a return event. */
+export function chapterDestination(lesson: Lesson, index: number): number {
+  const step = chapterStep(index, lesson.chapters.length, lesson.trace.length);
+  if (lesson.chapters[index]?.focusComponent === "callStack"
+    && lesson.chapters[index - 1]?.focusComponent !== "callStack"
+    && index < lesson.chapters.length - 1
+    && lesson.trace[step]?.type === "return"
+    && lesson.trace[step - 1]?.type === "call") {
+    return step - 1;
+  }
+  return step;
 }

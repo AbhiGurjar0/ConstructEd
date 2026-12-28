@@ -65,6 +65,24 @@
     "  return served;",
     "}"
   ],
+  "lineExplanations": [
+    "A function is a named set of instructions. This one is called ticketCounter. The name people inside ( ) stands for the input. The opening { starts the instructions.",
+    "An array is a list. [] makes an empty one and = gives it the name queue. const means we keep the same list, even as we add or remove people.",
+    "A variable is a name for a value. let creates one we can change. We set served to 0 because nobody has a ticket yet. The semicolon ends this instruction.",
+    "A loop repeats instructions. for…of takes one letter from people at a time, in order. Each turn, const gives that letter the name person. The { starts the loop.",
+    "The dot lets us use a list action. push(person) adds the current person to the back of the queue. Anyone already waiting keeps their place.",
+    "if asks a yes-or-no question. queue.length counts the people waiting. >= means “at least”. Only run lines 7 and 8 if two or more people are waiting.",
+    "shift() removes the first person from the list. The empty parentheses mean we don’t need to say who. The person at the front gets the ticket.",
+    "The person has left the queue, but we still need to count them. served += 1 is short for served = served + 1. It adds one to the old count.",
+    "This } closes the if that began on line 6. Only the two indented instructions inside those braces depend on the answer being yes.",
+    "This } closes the for loop that began on line 4. Go back to line 4 to check for another arrival.",
+    "while means “keep repeating as long as this is true”. The > sign means “greater than”. If queue.length is above zero, someone is waiting. Run lines 12 and 13.",
+    "Take the first person out of the queue. We use shift() again because the person who arrived first must still be served first.",
+    "Add one to served for the person we just helped. The counter keeps its earlier value between turns.",
+    "This } closes the while loop. Go back to line 11 and check the length again. When the queue is empty, continue to line 15.",
+    "return ends the function and sends the number in served back to whoever asked for the answer.",
+    "This } matches the { on line 1. It marks the end of the function’s instructions. It doesn’t serve anyone or change the answer."
+  ],
   "input": {
     "name": "people",
     "type": "string",
@@ -73,6 +91,39 @@
   },
   "trace": [
     {
+      "before": [
+        {
+          "line": 1,
+          "description": "JavaScript creates the ticketCounter function. Its name points to these instructions. The body waits for a call.",
+          "effect": {
+            "kind": "define",
+            "name": "ticketCounter",
+            "parameters": [
+              "people"
+            ]
+          }
+        },
+        {
+          "line": 1,
+          "description": "We call ticketCounter with \"ABCD\". The call stack gets a frame, a workspace for this call. Its input, people, holds one letter per person.",
+          "effect": {
+            "kind": "enter",
+            "args": [
+              "ABCD"
+            ]
+          }
+        },
+        {
+          "line": 2,
+          "description": "Create an empty array. The name queue holds a reference to it. We can change the list and still use the same name.",
+          "effect": {
+            "kind": "create",
+            "name": "queue",
+            "value": [],
+            "source": "New array"
+          }
+        }
+      ],
       "description": "Start with nobody served yet.",
       "line": 3,
       "type": "update",
@@ -80,76 +131,266 @@
       "value": 0
     },
     {
-      "description": "Person A joins the back of the queue.",
+      "before": [
+        {
+          "line": 4,
+          "description": "Read letter 1 of 4. This turn gets a new name, person, holding \"A\".",
+          "effect": {
+            "kind": "create",
+            "reads": [
+              "people"
+            ],
+            "name": "person",
+            "value": "A",
+            "source": "Letter 1"
+          }
+        }
+      ],
+      "description": "A joins the back. The queue is now [A].",
       "line": 5,
       "type": "enqueue",
       "value": "A",
       "label": "Person A"
     },
     {
-      "description": "Person B joins the back of the queue.",
+      "before": [
+        {
+          "line": 6,
+          "description": "Only 1 person is waiting. Skip lines 7 and 8 this turn.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "1 ≥ 2",
+            "result": false,
+            "next": "Line 10"
+          }
+        },
+        {
+          "line": 10,
+          "description": "This turn ends. The name person expires. The copy of \"A\" in the queue stays there.",
+          "effect": {
+            "kind": "end",
+            "name": "person"
+          }
+        },
+        {
+          "line": 4,
+          "description": "Read letter 2 of 4. This turn gets a new name, person, holding \"B\".",
+          "effect": {
+            "kind": "create",
+            "reads": [
+              "people"
+            ],
+            "name": "person",
+            "value": "B",
+            "source": "Letter 2"
+          }
+        }
+      ],
+      "description": "B joins the back. The queue is now [A, B].",
       "line": 5,
       "type": "enqueue",
       "value": "B",
       "label": "Person B"
     },
     {
-      "description": "Person A is at the front, so the counter serves them.",
+      "before": [
+        {
+          "line": 6,
+          "description": "There are 2 people waiting. Yes, we can serve A now.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "2 ≥ 2",
+            "result": true,
+            "next": "Line 7"
+          }
+        }
+      ],
+      "description": "A leaves the front. The queue is now [B].",
       "line": 7,
       "type": "dequeue",
       "value": "A",
       "label": "Person A"
     },
     {
-      "description": "Served count is now 1.",
+      "description": "We served A. The count goes from 0 to 1.",
       "line": 8,
       "type": "update",
       "name": "served",
       "value": 1
     },
     {
-      "description": "Person C joins the back of the queue.",
+      "before": [
+        {
+          "line": 9,
+          "description": "We finished serving A. The waiting list is [B]."
+        },
+        {
+          "line": 10,
+          "description": "This turn ends. The name person expires. The copy of \"B\" in the queue stays there.",
+          "effect": {
+            "kind": "end",
+            "name": "person"
+          }
+        },
+        {
+          "line": 4,
+          "description": "Read letter 3 of 4. This turn gets a new name, person, holding \"C\".",
+          "effect": {
+            "kind": "create",
+            "reads": [
+              "people"
+            ],
+            "name": "person",
+            "value": "C",
+            "source": "Letter 3"
+          }
+        }
+      ],
+      "description": "C joins the back. The queue is now [B, C].",
       "line": 5,
       "type": "enqueue",
       "value": "C",
       "label": "Person C"
     },
     {
-      "description": "Person B is at the front, so the counter serves them.",
+      "before": [
+        {
+          "line": 6,
+          "description": "There are 2 people waiting. Yes, we can serve B now.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "2 ≥ 2",
+            "result": true,
+            "next": "Line 7"
+          }
+        }
+      ],
+      "description": "B leaves the front. The queue is now [C].",
       "line": 7,
       "type": "dequeue",
       "value": "B",
       "label": "Person B"
     },
     {
-      "description": "Served count is now 2.",
+      "description": "We served B. The count goes from 1 to 2.",
       "line": 8,
       "type": "update",
       "name": "served",
       "value": 2
     },
     {
-      "description": "Person D joins the back of the queue.",
+      "before": [
+        {
+          "line": 9,
+          "description": "We finished serving B. The waiting list is [C]."
+        },
+        {
+          "line": 10,
+          "description": "This turn ends. The name person expires. The copy of \"C\" in the queue stays there.",
+          "effect": {
+            "kind": "end",
+            "name": "person"
+          }
+        },
+        {
+          "line": 4,
+          "description": "Read letter 4 of 4. This turn gets a new name, person, holding \"D\".",
+          "effect": {
+            "kind": "create",
+            "reads": [
+              "people"
+            ],
+            "name": "person",
+            "value": "D",
+            "source": "Letter 4"
+          }
+        }
+      ],
+      "description": "D joins the back. The queue is now [C, D].",
       "line": 5,
       "type": "enqueue",
       "value": "D",
       "label": "Person D"
     },
     {
-      "description": "Person C is at the front, so the counter serves them.",
+      "before": [
+        {
+          "line": 6,
+          "description": "There are 2 people waiting. Yes, we can serve C now.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "2 ≥ 2",
+            "result": true,
+            "next": "Line 7"
+          }
+        }
+      ],
+      "description": "C leaves the front. The queue is now [D].",
       "line": 7,
       "type": "dequeue",
       "value": "C",
       "label": "Person C"
     },
     {
-      "description": "Served count is now 3.",
+      "description": "We served C. The count goes from 2 to 3.",
       "line": 8,
       "type": "update",
       "name": "served",
       "value": 3
     },
     {
+      "before": [
+        {
+          "line": 9,
+          "description": "We finished serving C. The waiting list is [D]."
+        },
+        {
+          "line": 10,
+          "description": "This turn ends. The name person expires. The copy of \"D\" in the queue stays there.",
+          "effect": {
+            "kind": "end",
+            "name": "person"
+          }
+        },
+        {
+          "line": 4,
+          "description": "There are no more arrivals. Move to line 11 to check the waiting list.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "people"
+            ],
+            "expression": "More letters?",
+            "result": false,
+            "next": "Line 11"
+          }
+        },
+        {
+          "line": 11,
+          "description": "Is 1 greater than 0? Yes. D is still waiting.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "1 > 0",
+            "result": true,
+            "next": "Line 12"
+          }
+        }
+      ],
       "description": "Person D is still waiting at the front, so they are served.",
       "line": 12,
       "type": "dequeue",
@@ -157,13 +398,32 @@
       "label": "Person D"
     },
     {
-      "description": "Served count is now 4.",
+      "description": "We served D. The count goes from 3 to 4.",
       "line": 13,
       "type": "update",
       "name": "served",
       "value": 4
     },
     {
+      "before": [
+        {
+          "line": 14,
+          "description": "We finished this turn. The waiting list is now []."
+        },
+        {
+          "line": 11,
+          "description": "Is 0 greater than 0? No. The queue is empty, so we leave the loop.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "queue"
+            ],
+            "expression": "0 > 0",
+            "result": false,
+            "next": "Line 15"
+          }
+        }
+      ],
       "description": "Everyone has been served in order. ticketCounter returns 4.",
       "line": 15,
       "type": "update",

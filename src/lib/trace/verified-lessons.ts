@@ -1,3 +1,4 @@
+import { factorialLines, queueLines, searchLines } from "./line-explanations";
 import { validateLesson, type Lesson } from "../lesson/schema";
 import {
   BINARY_SEARCH_ARRAY,
@@ -66,6 +67,7 @@ export function buildFactorialLesson(n: number = 3): Lesson {
       },
     ],
     code: FACTORIAL_CODE,
+    lineExplanations: factorialLines,
     input: {
       name: "n",
       type: "number",
@@ -118,6 +120,7 @@ export function buildBinarySearchLesson(target: number = 23): Lesson {
       },
     ],
     code: BINARY_SEARCH_CODE,
+    lineExplanations: searchLines,
     input: {
       name: "target",
       type: "number",
@@ -181,6 +184,7 @@ export function buildQueueLesson(people: string = "ABCD"): Lesson {
       },
     ],
     code: QUEUE_CODE,
+    lineExplanations: queueLines,
     input: {
       name: "people",
       type: "string",

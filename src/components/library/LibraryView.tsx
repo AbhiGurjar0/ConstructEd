@@ -12,6 +12,7 @@ const DIFFICULTY_OPTIONS = ["all", "beginner", "intermediate", "advanced"] as co
 /** Topic library: cards grouped by category with filters, 3D thumbnails and completed marks. */
 export default function LibraryView({ lessons }: { lessons: LessonSummary[] }) {
   const completed = useCompletedTopics();
+  const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [difficulty, setDifficulty] = useState<string>("all");
 
@@ -20,82 +21,89 @@ export default function LibraryView({ lessons }: { lessons: LessonSummary[] }) {
     [lessons],
   );
 
+  const searchText = query.trim().toLowerCase().replaceAll("-", " ");
   const filtered = useMemo(
     () =>
       lessons.filter(
         (lesson) =>
+          [lesson.title, lesson.topic, lesson.category, ...lesson.keywords].some(text =>
+            text.toLowerCase().replaceAll("-", " ").includes(searchText)) &&
           (category === "all" || lesson.category === category) &&
           (difficulty === "all" || lesson.difficulty === difficulty),
       ),
-    [lessons, category, difficulty],
+    [lessons, category, difficulty, searchText],
   );
 
   const groups = useMemo(() => groupLessonsByCategory(filtered), [filtered]);
 
   return (
-    <main className="page">
-      <header className="page-header">
-        <Link href="/" className="back-link">
-          ← Concept3D
-        </Link>
-        <div className="sim-heading">
-          <h1>Topic library</h1>
-          <p>
-            {lessons.length} verified lessons · {completed.length} completed
-          </p>
-        </div>
-        <Link href="/" className="text-link">
-          Search
-        </Link>
+    <main className="library-body">
+      <header className="library-heading">
+        <h1>Topic library</h1>
+        <p>
+          {filtered.length === lessons.length ? lessons.length : `${filtered.length} of ${lessons.length}`} lessons · {lessons.filter((item) => completed.includes(item.topic)).length} completed
+        </p>
       </header>
 
-      <div className="library-body">
-        <div className="filter-row" role="group" aria-label="Filters">
-          <div className="filter-group">
-            <span className="control-label">Category</span>
-            <div className="segmented">
-              {categories.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={category === value}
-                  onClick={() => setCategory(value)}
-                >
-                  {value === "all" ? "All" : value}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="filter-group">
-            <span className="control-label">Difficulty</span>
-            <div className="segmented">
-              {DIFFICULTY_OPTIONS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={difficulty === value}
-                  onClick={() => setDifficulty(value)}
-                >
-                  {value === "all" ? "All" : value}
-                </button>
-              ))}
-            </div>
+      <div className="filter-row" role="group" aria-label="Filters">
+        <input
+          className="input-field library-search"
+          type="search"
+          aria-label="Search lessons"
+          placeholder="Search lessons or keywords"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+        />
+        <div className="filter-group">
+          <span className="control-label">Category</span>
+          <div className="segmented">
+            {categories.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={category === value}
+                onClick={() => setCategory(value)}
+              >
+                {value === "all" ? "All" : value.replaceAll("-", " ")}
+              </button>
+            ))}
           </div>
         </div>
+        <div className="filter-group">
+          <span className="control-label">Difficulty</span>
+          <div className="segmented">
+            {DIFFICULTY_OPTIONS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={difficulty === value}
+                onClick={() => setDifficulty(value)}
+              >
+                {value === "all" ? "All" : value.replaceAll("-", " ")}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
-        {groups.length === 0 ? (
-          <p className="empty-note">No lessons match these filters.</p>
-        ) : null}
+      {groups.length === 0 ? (
+        <p className="empty-note">No lessons match these filters.</p>
+      ) : null}
 
+      <div className="library-groups">
         {groups.map((group) => (
           <section key={group.category} className="library-group" aria-label={group.category}>
-            <h2>{group.category}</h2>
+            <h2>{group.category.replaceAll("-", " ")}</h2>
             <div className="card-grid">
               {group.lessons.map((lesson) => {
                 const done = completed.includes(lesson.topic);
                 return (
                   <article key={lesson.topic} className="lesson-card">
-                    <LessonThumbnail kind={thumbKindFor(lesson.components)} />
+                    <LessonThumbnail
+                      kind={thumbKindFor(lesson.components)}
+                      view={lesson.view}
+                      example={lesson.example}
+                    />
                     <div className="lesson-card-body">
                       <div className="lesson-card-tags">
                         <span className="tag">{lesson.difficulty}</span>

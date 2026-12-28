@@ -45,6 +45,11 @@ export function parseInput(input: LessonInput, raw: string): ParsedInput {
   if (input.maxLength !== undefined && numbers.length > input.maxLength) {
     return { ok: false, error: `${input.name} can have at most ${input.maxLength} items.` };
   }
+  const limits = input.items;
+  if (limits && (numbers.length < limits.minLength ||
+    numbers.some(n => !Number.isInteger(n) || n < limits.min || n > limits.max))) {
+    return { ok: false, error: inputHelpText(input) };
+  }
   return { ok: true, value: numbers };
 }
 
@@ -68,6 +73,9 @@ export function inputHelpText(input: LessonInput): string {
     return input.maxLength !== undefined
       ? `${input.name} can have up to ${input.maxLength} characters.`
       : `${input.name} is text.`;
+  }
+  if (input.items) {
+    return `Enter ${input.items.minLength}–${input.maxLength} whole numbers from ${input.items.min} to ${input.items.max}, separated by commas.`;
   }
   return input.maxLength !== undefined
     ? `${input.name} is a comma-separated list of up to ${input.maxLength} numbers.`

@@ -1,0 +1,1770 @@
+{
+  "version": "1",
+  "topic": "split-array-largest-sum",
+  "title": "Split array largest sum",
+  "summary": "Divide a sequence into two nonempty consecutive groups while minimizing the larger group sum.",
+  "keywords": [
+    "split array",
+    "allocate books",
+    "binary search on answer",
+    "painter partition"
+  ],
+  "category": "range-queries",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Divide a sequence into two nonempty consecutive groups while minimizing the larger group sum. Start with [7, 2, 5, 1, 8]."
+    },
+    {
+      "title": "How it works",
+      "text": "Search possible limits between the largest item and the total. Fill each group until the next item would exceed the limit. If more than two groups are required, every smaller limit also fails."
+    },
+    {
+      "title": "Time and space",
+      "text": "Nonnegative entries make the greedy feasibility test reliable. A scan takes O(n) time and the limit shrinks by half each round for O(n log(sum + 1)) total time and O(1) extra working space."
+    },
+    {
+      "title": "Check the result",
+      "text": "splitArray returns 14. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function splitArray(a) {",
+    "  let low = Math.max(...a), high = a.reduce((s, x) => s + x, 0);",
+    "  while (low < high) {",
+    "    const limit = Math.floor((low + high) / 2);",
+    "    let groups = 1, sum = 0;",
+    "    for (let i = 0; i < a.length; i++) {",
+    "      if (sum + a[i] > limit) {",
+    "        groups++; sum = 0;",
+    "      }",
+    "      sum += a[i];",
+    "    }",
+    "    if (groups > 2) low = limit + 1; else high = limit;",
+    "  }",
+    "  return low;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Divide a sequence into two nonempty consecutive groups while minimizing the larger group sum.",
+    "Bound the answer between the largest item and the full total.",
+    "Keep shrinking the interval of possible limits.",
+    "Test the midpoint as the maximum allowed group sum.",
+    "Begin an empty first group.",
+    "Try to include each next item in its original order.",
+    "A sum over the limit forces a new group.",
+    "Close the old group and restart its running total.",
+    "The next item now fits.",
+    "Add the current value to its assigned group.",
+    "The greedy scan used the fewest groups for this limit.",
+    "Reject an impossible limit or keep this feasible one as an upper bound.",
+    "Both boundaries agree.",
+    "The smallest feasible maximum is the answer.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      7,
+      2,
+      5,
+      1,
+      8
+    ],
+    "items": {
+      "minLength": 2,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "split",
+    "array": [
+      7,
+      2,
+      5,
+      1,
+      8
+    ],
+    "questions": [
+      {
+        "index": 4,
+        "prompt": "Which item sets the lowest possible limit?",
+        "explanation": "The largest single item, 8, must fit."
+      },
+      {
+        "index": 2,
+        "prompt": "With a limit of 12, which cell begins the second group?",
+        "explanation": "7 + 2 fits, but adding 5 would reach 14."
+      },
+      {
+        "index": 1,
+        "prompt": "After which cell does the earliest optimal split occur?",
+        "explanation": "Splitting after 2 gives totals 9 and 14. Splitting after 5 also gives a maximum of 14. Choose the earliest optimum."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function splitArray. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "splitArray",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [7, 2, 5, 1, 8]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[7, 2, 5, 1, 8]"
+    },
+    {
+      "description": "low = 8 · high = 23",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 8,
+          "high": 23
+        }
+      },
+      "name": "low",
+      "value": 8
+    },
+    {
+      "description": "low = 8 · high = 23",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 8,
+          "high": 23
+        }
+      },
+      "name": "low",
+      "value": 8
+    },
+    {
+      "description": "limit = 15 · low = 8 · high = 23",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "limit": 15,
+          "low": 8,
+          "high": 23
+        }
+      },
+      "name": "limit",
+      "value": 15
+    },
+    {
+      "description": "groups = 1 · sum = 0 · limit = 15",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "groups": 1,
+          "sum": 0,
+          "limit": 15
+        }
+      },
+      "name": "groups",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 7 · i = 0 · groups = 1 · sum = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "groups": 1,
+          "sum": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · sum = 7 · groups = 1 · limit = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sum": 7,
+          "groups": 1,
+          "limit": 15
+        }
+      },
+      "name": "sum",
+      "value": 7
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · groups = 1 · sum = 7",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "groups": 1,
+          "sum": 7
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · sum = 9 · groups = 1 · limit = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sum": 9,
+          "groups": 1,
+          "limit": 15
+        }
+      },
+      "name": "sum",
+      "value": 9
+    },
+    {
+      "description": "a[2] = 5 · i = 2 · groups = 1 · sum = 9",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "groups": 1,
+          "sum": 9
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · sum = 14 · groups = 1 · limit = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sum": 14,
+          "groups": 1,
+          "limit": 15
+        }
+      },
+      "name": "sum",
+      "value": 14
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · groups = 1 · sum = 14",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "groups": 1,
+          "sum": 14
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · sum = 15 · groups = 1 · limit = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sum": 15,
+          "groups": 1,
+          "limit": 15
+        }
+      },
+      "name": "sum",
+      "value": 15
+    },
+    {
+      "description": "a[4] = 8 · i = 4 · groups = 1 · sum = 15",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "groups": 1,
+          "sum": 15
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 8 · limit = 15 · sum = 15",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "limit": 15,
+          "sum": 15
+        }
+      },
+      "name": "limit",
+      "value": 15
+    },
+    {
+      "description": "a[4] = 8 · groups = 2 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "groups": 2,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 2
+    },
+    {
+      "description": "a[4] = 8 · sum = 8 · groups = 2 · limit = 15",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sum": 8,
+          "groups": 2,
+          "limit": 15
+        }
+      },
+      "name": "sum",
+      "value": 8
+    },
+    {
+      "description": "low = 8 · high = 15 · groups = 2",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 8,
+          "high": 15,
+          "groups": 2
+        }
+      },
+      "name": "low",
+      "value": 8
+    },
+    {
+      "description": "low = 8 · high = 15",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 8,
+          "high": 15
+        }
+      },
+      "name": "low",
+      "value": 8
+    },
+    {
+      "description": "limit = 11 · low = 8 · high = 15",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "limit": 11,
+          "low": 8,
+          "high": 15
+        }
+      },
+      "name": "limit",
+      "value": 11
+    },
+    {
+      "description": "groups = 1 · sum = 0 · limit = 11",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "groups": 1,
+          "sum": 0,
+          "limit": 11
+        }
+      },
+      "name": "groups",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 7 · i = 0 · groups = 1 · sum = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "groups": 1,
+          "sum": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · sum = 7 · groups = 1 · limit = 11",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sum": 7,
+          "groups": 1,
+          "limit": 11
+        }
+      },
+      "name": "sum",
+      "value": 7
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · groups = 1 · sum = 7",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "groups": 1,
+          "sum": 7
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · sum = 9 · groups = 1 · limit = 11",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sum": 9,
+          "groups": 1,
+          "limit": 11
+        }
+      },
+      "name": "sum",
+      "value": 9
+    },
+    {
+      "description": "a[2] = 5 · i = 2 · groups = 1 · sum = 9",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "groups": 1,
+          "sum": 9
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · limit = 11 · sum = 9",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "limit": 11,
+          "sum": 9
+        }
+      },
+      "name": "limit",
+      "value": 11
+    },
+    {
+      "description": "a[2] = 5 · groups = 2 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "groups": 2,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · sum = 5 · groups = 2 · limit = 11",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sum": 5,
+          "groups": 2,
+          "limit": 11
+        }
+      },
+      "name": "sum",
+      "value": 5
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · groups = 2 · sum = 5",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "groups": 2,
+          "sum": 5
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · sum = 6 · groups = 2 · limit = 11",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sum": 6,
+          "groups": 2,
+          "limit": 11
+        }
+      },
+      "name": "sum",
+      "value": 6
+    },
+    {
+      "description": "a[4] = 8 · i = 4 · groups = 2 · sum = 6",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "groups": 2,
+          "sum": 6
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 8 · limit = 11 · sum = 6",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "limit": 11,
+          "sum": 6
+        }
+      },
+      "name": "limit",
+      "value": 11
+    },
+    {
+      "description": "a[4] = 8 · groups = 3 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "groups": 3,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 8 · sum = 8 · groups = 3 · limit = 11",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sum": 8,
+          "groups": 3,
+          "limit": 11
+        }
+      },
+      "name": "sum",
+      "value": 8
+    },
+    {
+      "description": "low = 12 · high = 15 · groups = 3",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 12,
+          "high": 15,
+          "groups": 3
+        }
+      },
+      "name": "low",
+      "value": 12
+    },
+    {
+      "description": "low = 12 · high = 15",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 12,
+          "high": 15
+        }
+      },
+      "name": "low",
+      "value": 12
+    },
+    {
+      "description": "limit = 13 · low = 12 · high = 15",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "limit": 13,
+          "low": 12,
+          "high": 15
+        }
+      },
+      "name": "limit",
+      "value": 13
+    },
+    {
+      "description": "groups = 1 · sum = 0 · limit = 13",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "groups": 1,
+          "sum": 0,
+          "limit": 13
+        }
+      },
+      "name": "groups",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 7 · i = 0 · groups = 1 · sum = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "groups": 1,
+          "sum": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · sum = 7 · groups = 1 · limit = 13",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sum": 7,
+          "groups": 1,
+          "limit": 13
+        }
+      },
+      "name": "sum",
+      "value": 7
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · groups = 1 · sum = 7",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "groups": 1,
+          "sum": 7
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · sum = 9 · groups = 1 · limit = 13",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sum": 9,
+          "groups": 1,
+          "limit": 13
+        }
+      },
+      "name": "sum",
+      "value": 9
+    },
+    {
+      "description": "a[2] = 5 · i = 2 · groups = 1 · sum = 9",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "groups": 1,
+          "sum": 9
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · limit = 13 · sum = 9",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "limit": 13,
+          "sum": 9
+        }
+      },
+      "name": "limit",
+      "value": 13
+    },
+    {
+      "description": "a[2] = 5 · groups = 2 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "groups": 2,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · sum = 5 · groups = 2 · limit = 13",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sum": 5,
+          "groups": 2,
+          "limit": 13
+        }
+      },
+      "name": "sum",
+      "value": 5
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · groups = 2 · sum = 5",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "groups": 2,
+          "sum": 5
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · sum = 6 · groups = 2 · limit = 13",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sum": 6,
+          "groups": 2,
+          "limit": 13
+        }
+      },
+      "name": "sum",
+      "value": 6
+    },
+    {
+      "description": "a[4] = 8 · i = 4 · groups = 2 · sum = 6",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "groups": 2,
+          "sum": 6
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 8 · limit = 13 · sum = 6",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "limit": 13,
+          "sum": 6
+        }
+      },
+      "name": "limit",
+      "value": 13
+    },
+    {
+      "description": "a[4] = 8 · groups = 3 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "groups": 3,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 3
+    },
+    {
+      "description": "a[4] = 8 · sum = 8 · groups = 3 · limit = 13",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sum": 8,
+          "groups": 3,
+          "limit": 13
+        }
+      },
+      "name": "sum",
+      "value": 8
+    },
+    {
+      "description": "low = 14 · high = 15 · groups = 3",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 14,
+          "high": 15,
+          "groups": 3
+        }
+      },
+      "name": "low",
+      "value": 14
+    },
+    {
+      "description": "low = 14 · high = 15",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 14,
+          "high": 15
+        }
+      },
+      "name": "low",
+      "value": 14
+    },
+    {
+      "description": "limit = 14 · low = 14 · high = 15",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "limit": 14,
+          "low": 14,
+          "high": 15
+        }
+      },
+      "name": "limit",
+      "value": 14
+    },
+    {
+      "description": "groups = 1 · sum = 0 · limit = 14",
+      "line": 5,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "groups": 1,
+          "sum": 0,
+          "limit": 14
+        }
+      },
+      "name": "groups",
+      "value": 1
+    },
+    {
+      "description": "a[0] = 7 · i = 0 · groups = 1 · sum = 0",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0,
+          "groups": 1,
+          "sum": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 7 · sum = 7 · groups = 1 · limit = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "sum": 7,
+          "groups": 1,
+          "limit": 14
+        }
+      },
+      "name": "sum",
+      "value": 7
+    },
+    {
+      "description": "a[1] = 2 · i = 1 · groups = 1 · sum = 7",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1,
+          "groups": 1,
+          "sum": 7
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 2 · sum = 9 · groups = 1 · limit = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "sum": 9,
+          "groups": 1,
+          "limit": 14
+        }
+      },
+      "name": "sum",
+      "value": 9
+    },
+    {
+      "description": "a[2] = 5 · i = 2 · groups = 1 · sum = 9",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2,
+          "groups": 1,
+          "sum": 9
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 5 · sum = 14 · groups = 1 · limit = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "sum": 14,
+          "groups": 1,
+          "limit": 14
+        }
+      },
+      "name": "sum",
+      "value": 14
+    },
+    {
+      "description": "a[3] = 1 · i = 3 · groups = 1 · sum = 14",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3,
+          "groups": 1,
+          "sum": 14
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 1 · limit = 14 · sum = 14",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "limit": 14,
+          "sum": 14
+        }
+      },
+      "name": "limit",
+      "value": 14
+    },
+    {
+      "description": "a[3] = 1 · groups = 2 · sum = 0",
+      "line": 8,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "groups": 2,
+          "sum": 0
+        }
+      },
+      "name": "groups",
+      "value": 2
+    },
+    {
+      "description": "a[3] = 1 · sum = 1 · groups = 2 · limit = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "sum": 1,
+          "groups": 2,
+          "limit": 14
+        }
+      },
+      "name": "sum",
+      "value": 1
+    },
+    {
+      "description": "a[4] = 8 · i = 4 · groups = 2 · sum = 1",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4,
+          "groups": 2,
+          "sum": 1
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 8 · sum = 9 · groups = 2 · limit = 14",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "sum": 9,
+          "groups": 2,
+          "limit": 14
+        }
+      },
+      "name": "sum",
+      "value": 9
+    },
+    {
+      "description": "low = 14 · high = 14 · groups = 2",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {
+          "low": 14,
+          "high": 14,
+          "groups": 2
+        }
+      },
+      "name": "low",
+      "value": 14
+    },
+    {
+      "description": "splitArray returns 14.",
+      "line": 14,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          7,
+          2,
+          5,
+          1,
+          8
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 14
+    }
+  ]
+}

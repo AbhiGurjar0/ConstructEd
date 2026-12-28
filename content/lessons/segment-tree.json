@@ -1,0 +1,1177 @@
+{
+  "version": "1",
+  "topic": "segment-tree",
+  "title": "Segment tree range maximum",
+  "summary": "Build a segment tree and find the maximum strictly between the first and last cells.",
+  "keywords": [
+    "segment tree",
+    "range maximum query",
+    "range max"
+  ],
+  "category": "range-queries",
+  "difficulty": "advanced",
+  "reviewStatus": "reviewed",
+  "components": [
+    "array"
+  ],
+  "chapters": [
+    {
+      "title": "The problem",
+      "text": "Build a segment tree and find the maximum strictly between the first and last cells. Start with [8, 3, 7, 2, 6, 9]."
+    },
+    {
+      "title": "How it works",
+      "text": "Store the original values as leaves. Each internal node stores the maximum of two children. Query a half-open interval. Take exposed nodes on either edge before moving both bounds up to their parents."
+    },
+    {
+      "title": "Time and space",
+      "text": "Building the tree takes O(n) time and memory. Each range query visits O(log n) levels. The right bound is exclusive, so decrement it before reading its node."
+    },
+    {
+      "title": "Check the result",
+      "text": "rangeMax returns 7. Try changing the input in Simulate and predict the new answer before playing."
+    }
+  ],
+  "code": [
+    "function rangeMax(a) {",
+    "  const n = a.length, tree = Array(2 * a.length).fill(0);",
+    "  for (let i = 0; i < n; i++) {",
+    "    tree[i + n] = a[i];",
+    "  }",
+    "  for (let i = n - 1; i > 0; i--) {",
+    "    tree[i] = Math.max(tree[2 * i], tree[2 * i + 1]);",
+    "  }",
+    "  let l = n + 1, r = 2 * n - 1, best = 0;",
+    "  while (l < r) {",
+    "    if (l % 2) best = Math.max(best, tree[l++]);",
+    "    if (r % 2) best = Math.max(best, tree[--r]);",
+    "    l = Math.floor(l / 2); r = Math.floor(r / 2);",
+    "  }",
+    "  return best;",
+    "}"
+  ],
+  "lineExplanations": [
+    "Build a segment tree and find the maximum strictly between the first and last cells.",
+    "Reserve an array whose second half holds the leaves.",
+    "Copy each value into the leaf layer.",
+    "Place the original value at its tree position.",
+    "All leaves are ready.",
+    "Build parents in reverse order so their children already exist.",
+    "The larger child wins each comparison.",
+    "The root at position 1 holds the overall maximum.",
+    "Skip the outside leaves. Zero is safe because inputs are nonnegative.",
+    "Continue until there are no uncovered nodes.",
+    "An odd left node cannot be paired within this range. Include it now.",
+    "If the right bound is odd, take the leaf just before it.",
+    "Move both remaining boundaries to the parent level.",
+    "The selected blocks cover the entire requested interval.",
+    "Return the maximum among the included leaves.",
+    "The call is over. Its local names disappear and the caller receives the answer."
+  ],
+  "input": {
+    "name": "a",
+    "type": "numberArray",
+    "default": [
+      8,
+      3,
+      7,
+      2,
+      6,
+      9
+    ],
+    "items": {
+      "minLength": 3,
+      "min": 0,
+      "max": 9
+    },
+    "maxLength": 7
+  },
+  "data": {
+    "view": "segments",
+    "array": [
+      8,
+      3,
+      7,
+      2,
+      6,
+      9
+    ],
+    "questions": [
+      {
+        "index": 1,
+        "prompt": "Which cell is the leftmost included leaf?",
+        "explanation": "The query skips position 0."
+      },
+      {
+        "index": 4,
+        "prompt": "Which cell is the rightmost included leaf?",
+        "explanation": "Position 5 is excluded, leaving position 4."
+      },
+      {
+        "index": 2,
+        "prompt": "Which cell supplies the result?",
+        "explanation": "The largest of 3, 7, 2 and 6 is 7."
+      }
+    ]
+  },
+  "trace": [
+    {
+      "before": [
+        {
+          "line": 1,
+          "description": "Create the function rangeMax. Its input a will hold the array for this run.",
+          "effect": {
+            "kind": "define",
+            "name": "rangeMax",
+            "parameters": [
+              "a"
+            ]
+          }
+        }
+      ],
+      "description": "Open a new call with a = [8, 3, 7, 2, 6, 9]. Positions start at 0.",
+      "line": 1,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "a",
+      "value": "[8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "n = 6 · tree = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",
+      "line": 2,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "n": 6,
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "name": "n",
+      "value": 6
+    },
+    {
+      "description": "a[0] = 8 · i = 0",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "i": 0
+        }
+      },
+      "name": "i",
+      "value": 0
+    },
+    {
+      "description": "a[0] = 8 · tree = [0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0] · i = 0",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 0
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "i": 0
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0]"
+    },
+    {
+      "description": "a[1] = 3 · i = 1",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "i": 1
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "a[1] = 3 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 0, 0, 0, 0] · i = 1",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 1
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "i": 1
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 3, 0, 0, 0, 0]"
+    },
+    {
+      "description": "a[2] = 7 · i = 2",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "i": 2
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "a[2] = 7 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 7, 0, 0, 0] · i = 2",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 2
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            7,
+            0,
+            0,
+            0
+          ],
+          "i": 2
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 3, 7, 0, 0, 0]"
+    },
+    {
+      "description": "a[3] = 2 · i = 3",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "i": 3
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "a[3] = 2 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 0, 0] · i = 3",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 3
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            7,
+            2,
+            0,
+            0
+          ],
+          "i": 3
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 0, 0]"
+    },
+    {
+      "description": "a[4] = 6 · i = 4",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "i": 4
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "a[4] = 6 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 6, 0] · i = 4",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 4
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            7,
+            2,
+            6,
+            0
+          ],
+          "i": 4
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 6, 0]"
+    },
+    {
+      "description": "a[5] = 9 · i = 5",
+      "line": 3,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "i": 5
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "a[5] = 9 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 6, 9] · i = 5",
+      "line": 4,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "i": 5
+        },
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 5
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "i = 5 · tree = [0, 0, 0, 0, 0, 0, 8, 3, 7, 2, 6, 9]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 5,
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "i",
+      "value": 5
+    },
+    {
+      "description": "tree = [0, 0, 0, 0, 0, 9, 8, 3, 7, 2, 6, 9] · i = 5",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 5
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 0, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "i = 4 · tree = [0, 0, 0, 0, 0, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 4,
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "i",
+      "value": 4
+    },
+    {
+      "description": "tree = [0, 0, 0, 0, 7, 9, 8, 3, 7, 2, 6, 9] · i = 4",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 4
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 0, 7, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "i = 3 · tree = [0, 0, 0, 0, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 3,
+          "tree": [
+            0,
+            0,
+            0,
+            0,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "i",
+      "value": 3
+    },
+    {
+      "description": "tree = [0, 0, 0, 8, 7, 9, 8, 3, 7, 2, 6, 9] · i = 3",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "tree": [
+            0,
+            0,
+            0,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 3
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 0, 8, 7, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "i = 2 · tree = [0, 0, 0, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 2,
+          "tree": [
+            0,
+            0,
+            0,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "i",
+      "value": 2
+    },
+    {
+      "description": "tree = [0, 0, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9] · i = 2",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "tree": [
+            0,
+            0,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 2
+        }
+      },
+      "name": "tree",
+      "value": "[0, 0, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "i = 1 · tree = [0, 0, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 6,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "i": 1,
+          "tree": [
+            0,
+            0,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "i",
+      "value": 1
+    },
+    {
+      "description": "tree = [0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9] · i = 1",
+      "line": 7,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "tree": [
+            0,
+            9,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ],
+          "i": 1
+        }
+      },
+      "name": "tree",
+      "value": "[0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "a[1] = 3 · a[4] = 6 · l = 7 · r = 11 · best = 0",
+      "line": 9,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {
+          "first": 1,
+          "last": 4
+        },
+        "locals": {
+          "l": 7,
+          "r": 11,
+          "best": 0
+        }
+      },
+      "name": "l",
+      "value": 7
+    },
+    {
+      "description": "l = 7 · r = 11 · best = 0",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 7,
+          "r": 11,
+          "best": 0
+        }
+      },
+      "name": "l",
+      "value": 7
+    },
+    {
+      "description": "best = 3 · l = 8 · tree = [0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "best": 3,
+          "l": 8,
+          "tree": [
+            0,
+            9,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "best",
+      "value": 3
+    },
+    {
+      "description": "best = 6 · r = 10 · tree = [0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "best": 6,
+          "r": 10,
+          "tree": [
+            0,
+            9,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "best",
+      "value": 6
+    },
+    {
+      "description": "l = 4 · r = 5 · best = 6",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 4,
+          "r": 5,
+          "best": 6
+        }
+      },
+      "name": "l",
+      "value": 4
+    },
+    {
+      "description": "l = 4 · r = 5 · best = 6",
+      "line": 10,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 4,
+          "r": 5,
+          "best": 6
+        }
+      },
+      "name": "l",
+      "value": 4
+    },
+    {
+      "description": "best = 6 · l = 4 · tree = [0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 11,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "best": 6,
+          "l": 4,
+          "tree": [
+            0,
+            9,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "tree",
+      "value": "[0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]"
+    },
+    {
+      "description": "best = 7 · r = 4 · tree = [0, 9, 9, 8, 7, 9, 8, 3, 7, 2, 6, 9]",
+      "line": 12,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "best": 7,
+          "r": 4,
+          "tree": [
+            0,
+            9,
+            9,
+            8,
+            7,
+            9,
+            8,
+            3,
+            7,
+            2,
+            6,
+            9
+          ]
+        }
+      },
+      "name": "best",
+      "value": 7
+    },
+    {
+      "description": "l = 2 · r = 2 · best = 7",
+      "line": 13,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {
+          "l": 2,
+          "r": 2,
+          "best": 7
+        }
+      },
+      "name": "l",
+      "value": 2
+    },
+    {
+      "description": "rangeMax returns 7.",
+      "line": 15,
+      "type": "update",
+      "snapshot": {
+        "cells": [
+          8,
+          3,
+          7,
+          2,
+          6,
+          9
+        ],
+        "pointers": {},
+        "locals": {}
+      },
+      "name": "result",
+      "value": 7
+    }
+  ]
+}

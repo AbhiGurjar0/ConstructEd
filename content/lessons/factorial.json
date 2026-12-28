@@ -51,6 +51,12 @@
     "  return n * fact(n - 1);",
     "}"
   ],
+  "lineExplanations": [
+    "A function is a named set of instructions. This one is called fact. The name n stands for the number we give it. The opening { begins the instructions.",
+    "if checks a condition. <= means “less than or equal to”. When n is 1 or smaller, return 1 sends back the answer immediately. This stopping rule is the base case.",
+    "The star means multiply. fact(n - 1) asks the same function to solve a smaller problem. This call waits for that answer, multiplies it by n, then returns the result.",
+    "This } matches the opening { on line 1. It marks the end of the function. The return instructions on lines 2 and 3 supply the answer."
+  ],
   "input": {
     "name": "n",
     "type": "number",
@@ -61,7 +67,20 @@
   },
   "trace": [
     {
-      "description": "fact(3) starts.",
+      "before": [
+        {
+          "line": 1,
+          "description": "JavaScript creates the function and connects the name fact to its instructions. Each call will get its own n.",
+          "effect": {
+            "kind": "define",
+            "name": "fact",
+            "parameters": [
+              "n"
+            ]
+          }
+        }
+      ],
+      "description": "fact(3) starts. A frame is a workspace for one call. This first frame holds n = 3.",
       "line": 1,
       "type": "call",
       "id": 1,
@@ -72,7 +91,35 @@
       ]
     },
     {
-      "description": "fact(2) is called.",
+      "before": [
+        {
+          "line": 2,
+          "description": "Is 3 less than or equal to 1? No. We need a smaller call.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "n"
+            ],
+            "expression": "3 ≤ 1",
+            "result": false,
+            "next": "Line 3"
+          }
+        },
+        {
+          "line": 3,
+          "description": "Read n and subtract 1. We pass 2 to the next call. This call keeps its own n = 3.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "n"
+            ],
+            "expression": "3 − 1",
+            "value": 2,
+            "source": "n = 3"
+          }
+        }
+      ],
+      "description": "We subtract 1 from 3. Now fact(2) is called. The multiplication waits.",
       "line": 3,
       "type": "call",
       "id": 2,
@@ -83,7 +130,39 @@
       ]
     },
     {
-      "description": "fact(1) is called.",
+      "before": [
+        {
+          "line": 1,
+          "description": "This new call gets its own n. Here n is 2."
+        },
+        {
+          "line": 2,
+          "description": "Is 2 less than or equal to 1? No. We need a smaller call.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "n"
+            ],
+            "expression": "2 ≤ 1",
+            "result": false,
+            "next": "Line 3"
+          }
+        },
+        {
+          "line": 3,
+          "description": "Read n and subtract 1. We pass 1 to the next call. This call keeps its own n = 2.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "n"
+            ],
+            "expression": "2 − 1",
+            "value": 1,
+            "source": "n = 2"
+          }
+        }
+      ],
+      "description": "We subtract 1 from 2. Now fact(1) is called. The multiplication waits.",
       "line": 3,
       "type": "call",
       "id": 3,
@@ -94,6 +173,25 @@
       ]
     },
     {
+      "before": [
+        {
+          "line": 1,
+          "description": "This new call gets its own n. Here n is 1."
+        },
+        {
+          "line": 2,
+          "description": "Is 1 less than or equal to 1? Yes. This is the base case. We can return 1 now.",
+          "effect": {
+            "kind": "check",
+            "reads": [
+              "n"
+            ],
+            "expression": "1 ≤ 1",
+            "result": true,
+            "next": "Return 1"
+          }
+        }
+      ],
       "description": "fact(1) hits the base case and returns 1.",
       "line": 2,
       "type": "return",
@@ -101,6 +199,21 @@
       "value": 1
     },
     {
+      "before": [
+        {
+          "line": 3,
+          "description": "We are back in fact(2). Its saved n is 2. Multiply it by the returned value 1.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "n"
+            ],
+            "expression": "2 × 1",
+            "value": 2,
+            "source": "Received 1"
+          }
+        }
+      ],
       "description": "fact(2) multiplies 2 times 1 and returns 2.",
       "line": 3,
       "type": "return",
@@ -108,6 +221,21 @@
       "value": 2
     },
     {
+      "before": [
+        {
+          "line": 3,
+          "description": "We are back in fact(3). Its saved n is 3. Multiply it by the returned value 2.",
+          "effect": {
+            "kind": "evaluate",
+            "reads": [
+              "n"
+            ],
+            "expression": "3 × 2",
+            "value": 6,
+            "source": "Received 2"
+          }
+        }
+      ],
       "description": "fact(3) multiplies 3 times 2 and returns 6.",
       "line": 3,
       "type": "return",

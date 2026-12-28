@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterFocus, chapterStep } from "./explain";
+import { chapterDestination, chapterFocus, chapterStep } from "./explain";
 import { loadLesson } from "./load";
 
 describe("chapterStep", () => {
@@ -42,4 +42,11 @@ describe("chapterFocus", () => {
     expect(chapterFocus("queue")).toBeNull();
     expect(chapterFocus(undefined)).toBeNull();
   });
+});
+
+it("holds the complete factorial stack before starting the return chapter", () => {
+  const loaded = loadLesson("factorial");
+  if (!loaded.ok) throw new Error(loaded.errors.join("; "));
+  const lesson = loaded.lesson;
+  expect(lesson.chapters.map((_, index) => chapterDestination(lesson, index))).toEqual([0, 1, 2, 4, 5]);
 });
