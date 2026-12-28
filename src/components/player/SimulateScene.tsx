@@ -11,7 +11,7 @@ import { deriveQueueState } from "@/lib/player/deriveQueue";
 import type { ScenePick } from "@/lib/practice/types";
 import { usePlayerStore } from "@/store/player";
 import DiagramPart from "../three/DiagramPart";
-import type { Diagram } from "@/lib/player/diagrams/model";
+import type { Diagram, Mark } from "@/lib/player/diagrams/model";
 import { diagramAt } from "@/lib/player/diagrams";
 import ArrayPart from "../three/ArrayPart";
 import CallTree from "../three/CallTree";
@@ -86,9 +86,21 @@ type ContentProps = {
   stepOverride?: number;
   focus: SceneFocus;
   onPick?: (pick: ScenePick) => void;
+  onInspect?: (mark: Mark, point?: { clientX: number; clientY: number }) => void;
+  selectedKey?: string | null;
+  onSelectedKeyChange?: (key: string | null) => void;
 };
 
-function SimulationContent({ lesson, diagram, stepOverride, focus, onPick }: ContentProps) {
+function SimulationContent({
+  lesson,
+  diagram,
+  stepOverride,
+  focus,
+  onPick,
+  onInspect,
+  selectedKey,
+  onSelectedKeyChange,
+}: ContentProps) {
   // Drei attaches its HTML labels to the canvas event target. Wait until
   // the target is connected so the first label stays mounted on startup.
   const connected = useThree((state) => Boolean(state.events.connected));
@@ -199,7 +211,9 @@ function SimulationContent({ lesson, diagram, stepOverride, focus, onPick }: Con
       ) : null}
 
       {diagram ? (
-        <DiagramPart diagram={diagram} previous={previousDiagram} clock={clock} onSelect={pickCell} />
+        <DiagramPart diagram={diagram} previous={previousDiagram} clock={clock} onSelect={pickCell}
+          onInspect={onInspect} selectedKey={selectedKey}
+          onSelectedKeyChange={onSelectedKeyChange} />
       ) : mode === "array" && arrayState ? (
         <group position={[0, 0.15, 0]}>
           <ArrayPart
@@ -259,6 +273,9 @@ type Props = {
   stepOverride?: number;
   focus?: SceneFocus;
   onPick?: (pick: ScenePick) => void;
+  onInspect?: (mark: Mark, point?: { clientX: number; clientY: number }) => void;
+  selectedKey?: string | null;
+  onSelectedKeyChange?: (key: string | null) => void;
 };
 
 /** 3D canvas for one lesson: recursion tree/stack, array, or queue. */
@@ -268,6 +285,9 @@ export default function SimulateScene({
   stepOverride,
   focus = null,
   onPick,
+  onInspect,
+  selectedKey,
+  onSelectedKeyChange,
 }: Props) {
   return (
     <Canvas
@@ -292,6 +312,9 @@ export default function SimulateScene({
         stepOverride={stepOverride}
         focus={focus}
         onPick={onPick}
+        onInspect={onInspect}
+        selectedKey={selectedKey}
+        onSelectedKeyChange={onSelectedKeyChange}
       />
 
       <OrbitControls

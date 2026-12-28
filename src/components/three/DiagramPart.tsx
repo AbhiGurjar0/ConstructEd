@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Html, Line, RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import { BackSide, type Group } from "three";
 import { phase, trail } from "@/lib/player/journey";
 import type { Diagram, Mark, Band, Edge, Tone, Point } from "@/lib/player/diagrams/model";
 import { FlowLine } from "./Arrow";
@@ -116,18 +116,23 @@ function Balloon({ color, order, count, clock }: {
   );
 }
 
+type InspectPoint = { clientX: number; clientY: number };
+
 type Props = {
   diagram: Diagram;
   previous: Diagram | null;
   clock: StepClock;
   onSelect?: (index: number) => void;
+  onInspect?: (mark: Mark, point?: InspectPoint) => void;
+  selectedKey?: string | null;
+  onSelectedKeyChange?: (key: string | null) => void;
 };
 
 function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: {
   mark: Mark; before?: Mark; clock: StepClock; count: number;
   active: boolean;
   onHover: (key: string | null) => void;
-  onSelect: (key: string, index: number | undefined) => void;
+  onSelect: (key: string, index: number | undefined, point?: InspectPoint) => void;
 }) {
   const group = useRef<Group>(null);
   const visual = useRef<Group>(null);
@@ -139,11 +144,9 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
   const raised = before && before.index !== index;
   const dotRadius = mark.radius ?? (index === undefined ? .38 : .52);
   const solid = <meshStandardMaterial color={color} roughness={.38} metalness={.09} />;
-  const ringScale: [number, number, number] = shape === "dot"
-    ? [(dotRadius + .13) / .92, (dotRadius + .13) / .92, 1]
-    : shape === "coin" ? [.78, .78, 1]
-    : shape === "balloon" ? [.85, .85, 1]
-    : [Math.max(width * .66, .5), Math.max(height * .66, .5), 1];
+  const haloScale = (dotRadius + .085) / dotRadius;
+  const ringScale: [number, number, number] = shape === "coin"
+    ? [.8, .8, 1] : [.85, .85, 1];
   useFrame((_, rawDelta) => {
     const node = group.current;
     if (!node) return;
@@ -154,7 +157,7 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
       node.position.set(before.x + (x - before.x) * t, before.y + (y - before.y) * t + lift, lift);
     }
     if (visual.current) {
-      const target = active ? 1.14 : 1;
+      const target = active ? 1.075 : 1;
       const k = 1 - Math.exp(-delta * 14);
       visual.current.scale.setScalar(
         visual.current.scale.x + (target - visual.current.scale.x) * k,
@@ -163,12 +166,15 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
   }, -1);
   const activate = () => onHover(mark.key);
   const deactivate = () => onHover(null);
-  const pick = () => onSelect(mark.key, index);
+  const pick = (point?: InspectPoint) => onSelect(mark.key, index, point);
   return (
     <group ref={group} position={[x, y, 0]}
       onPointerOver={e => { e.stopPropagation(); activate(); }}
       onPointerOut={e => { e.stopPropagation(); deactivate(); }}
-      onClick={e => { e.stopPropagation(); pick(); }}>
+      onClick={e => {
+        e.stopPropagation();
+        pick({ clientX: e.nativeEvent.clientX, clientY: e.nativeEvent.clientY });
+      }}>
       <group ref={visual}>
         {(shape === "tile" || bar) && (
           <RoundedBox args={[width, height, bar ? .7 : .18]} radius={Math.min(.08, height / 3)} smoothness={2} castShadow={bar}>
@@ -194,7 +200,19 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
             </mesh>
           </group>
         )}
-        {active && (
+        {active && shape === "dot" && (
+          <mesh scale={haloScale}>
+            <sphereGeometry args={[dotRadius, 32, 22]} />
+            <meshBasicMaterial color="#3f5bf5" transparent opacity={.95} side={BackSide} depthWrite={false} />
+          </mesh>
+        )}
+        {active && (shape === "tile" || bar) && (
+          <RoundedBox args={[width + .14, height + .14, bar ? .72 : .16]}
+            radius={Math.min(.1, height / 3)} smoothness={2} position={[0, 0, -.02]}>
+            <meshBasicMaterial color="#3f5bf5" />
+          </RoundedBox>
+        )}
+        {active && shape !== "dot" && shape !== "tile" && !bar && (
           <mesh position={[0, 0, .05]} scale={ringScale}>
             <ringGeometry args={[.78, .92, 40]} />
             <meshBasicMaterial color="#3f5bf5" transparent opacity={.55} depthWrite={false} />
@@ -210,7 +228,10 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
             aria-pressed={active}
             onMouseEnter={activate} onMouseLeave={deactivate}
             onFocus={activate} onBlur={deactivate}
-            onClick={e => { e.stopPropagation(); pick(); }}>
+            onClick={e => {
+              e.stopPropagation();
+              pick({ clientX: e.clientX, clientY: e.clientY });
+            }}>
             {note && <em>{mark.pop !== undefined ? "Pop " : ""}{note}</em>}
             <b>{value}</b><small>#{index}</small>
           </button>
@@ -220,10 +241,19 @@ function DiagramMark({ mark, before, clock, count, active, onHover, onSelect }: 
   );
 }
 
-export default function DiagramPart({ diagram, previous, clock, onSelect }: Props) {
+export default function DiagramPart({
+  diagram,
+  previous,
+  clock,
+  onSelect,
+  onInspect,
+  selectedKey: controlledSelected,
+  onSelectedKeyChange,
+}: Props) {
   const { inputs, extras, edges, bands } = diagram;
   const [hover, setHover] = useState<{ diagram: Diagram; key: string } | null>(null);
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [internalSelected, setInternalSelected] = useState<string | null>(null);
+  const selectedKey = controlledSelected !== undefined ? controlledSelected : internalSelected;
   const allMarks = [...inputs, ...extras];
   const hoveredKey = hover?.diagram === diagram ? hover.key : null;
   const activeKey = hoveredKey ?? selectedKey;
@@ -242,9 +272,13 @@ export default function DiagramPart({ diagram, previous, clock, onSelect }: Prop
     document.body.style.cursor = key ? "pointer" : "";
   }
 
-  function handleSelect(key: string, index: number | undefined) {
-    setSelectedKey(current => (current === key ? null : key));
+  function handleSelect(key: string, index: number | undefined, point?: InspectPoint) {
+    const next = selectedKey === key ? null : key;
+    if (controlledSelected === undefined) setInternalSelected(next);
+    onSelectedKeyChange?.(next);
     if (index !== undefined) onSelect?.(index);
+    const mark = next ? allMarks.find(item => item.key === key) : undefined;
+    if (next && mark) onInspect?.(mark, point);
   }
 
   return (

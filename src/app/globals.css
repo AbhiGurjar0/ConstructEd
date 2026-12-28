@@ -186,7 +186,9 @@ button {
 }
 
 @media (min-width: 901px) {
-  .app-shell:has(.sim-body) {
+  /* Next.js keeps the previous route in the DOM with display: none. Ignore
+     hidden simulation pages so other pages can grow and scroll normally. */
+  .app-shell:has(> .simulate:not([style*="display: none"]) .sim-body) {
     height: 100dvh;
     min-height: 650px;
   }
@@ -2006,7 +2008,7 @@ button.code-line:hover {
 .diagram-mark, .diagram-extra {
   display: grid;
   place-items: center;
-  font: 700 clamp(.62rem, 1.42cqw, .84rem)/1.05 ui-monospace, monospace;
+  font: 700 clamp(.6rem, 1.32cqw, .8rem)/1.05 ui-monospace, monospace;
   white-space: nowrap;
   text-align: center;
   color: #17224c;
@@ -2015,37 +2017,55 @@ button.code-line:hover {
 }
 .diagram-mark {
   position: relative;
-  border: 1px solid #fff;
-  background: #fffffff5;
-  min-width: 1.7em;
-  padding: .12em .2em;
-  border-radius: .55em;
-  box-shadow: 0 2px 6px #14285b20;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  min-width: 1.62em;
+  padding: 0.1em 0.2em 0.08em;
+  border-radius: 0.58em;
+  box-shadow: 0 2px 7px rgba(20, 40, 91, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(2px);
   cursor: pointer;
-  transition: box-shadow .16s ease, background .16s ease, transform .16s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.diagram-mark b {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 .diagram-mark:enabled { pointer-events: auto; }
 .diagram-mark:hover, .diagram-mark.is-active {
-  box-shadow: 0 0 0 2.5px #3f5bf5, 0 6px 14px #14285b33;
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.04);
+  border-color: #3f5bf5;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(63, 91, 245, 0.18), 0 7px 16px rgba(20, 40, 91, 0.22);
 }
 .diagram-mark.is-active {
-  background: #ffffff;
   color: #14162a;
 }
 .diagram-mark:focus-visible {
   outline: 2px solid #19257b;
   outline-offset: 2px;
 }
-.diagram-mark small { font-size: .68em; color: #56618a; margin-top: .1em; }
+.diagram-mark small {
+  font-size: 0.64em;
+  font-weight: 600;
+  color: #667197;
+  margin-top: 0.14em;
+  letter-spacing: 0.01em;
+}
 .diagram-mark em {
   position: absolute;
-  bottom: calc(100% + 3px);
-  padding: .15em .36em;
-  border-radius: 6px;
-  font: 680 .72em/1.1 system-ui, sans-serif;
+  bottom: calc(100% + 0.3em);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.16em 0.5em;
+  border-radius: 999px;
+  font: 700 0.6em/1.15 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.02em;
   background: #243766;
   color: white;
+  box-shadow: 0 2px 6px rgba(20, 22, 42, 0.28);
+  white-space: nowrap;
 }
 .diagram-mark[data-tone=mint] em { background: #007764; }
 .diagram-mark[data-tone=gold] em { background: #884109; }
@@ -2210,4 +2230,184 @@ button.code-line:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .theater { animation: none; }
+}
+
+/* Floating node details card shown after clicking a diagram node */
+
+.node-popup {
+  position: absolute;
+  z-index: 12;
+  width: min(288px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 1.05rem;
+  border: 1px solid rgba(20, 22, 42, 0.08);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 20px 50px rgba(30, 40, 100, 0.22), 0 2px 8px rgba(30, 40, 100, 0.08);
+  backdrop-filter: blur(12px);
+  color: var(--fg);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  cursor: default;
+  scrollbar-width: thin;
+  animation: node-popup-in 0.18s ease-out;
+}
+
+@keyframes node-popup-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.node-popup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.node-popup-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.node-popup-head h3 {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-top: 0.12rem;
+}
+
+.node-popup-close {
+  flex: none;
+  border: 0;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.node-popup-close:hover {
+  background: var(--tint);
+  color: var(--fg);
+}
+
+.node-popup-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.32rem 0.85rem;
+  font-size: 0.77rem;
+}
+
+.node-popup-grid dt { color: var(--muted); }
+
+.node-popup-grid dd {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.node-popup-tag {
+  padding: 0.08rem 0.5rem;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.node-popup-tone {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.node-popup-tone.tone-blue { background: #435de4; }
+.node-popup-tone.tone-mint { background: #009e87; }
+.node-popup-tone.tone-gold { background: #f59a24; }
+.node-popup-tone.tone-purple { background: #9455de; }
+.node-popup-tone.tone-muted { background: #b4bedd; }
+.node-popup-tone.tone-water { background: #28bdf4; }
+.node-popup-tone.tone-red { background: #dc4867; }
+
+.node-popup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.node-popup-section h4 {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.node-popup-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--tint);
+  font-size: 0.74rem;
+}
+
+.node-popup-code span {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.node-popup-code code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.node-popup-note {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.node-popup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.73rem;
+}
+
+.node-popup-row span {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.node-popup-row code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-popup { animation: none; }
 }
